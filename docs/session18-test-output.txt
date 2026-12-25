@@ -1,0 +1,314 @@
+ScientificFlow Session 18 实际测试记录
+2026-12-18 (Asia/Shanghai)
+分支 codex/photometry，基线 1774a30；main=df7da66。
+Windows 11、CPython 3.14.7 x64、NumPy 2.5.3、SciPy 1.18.1、Node 24.18.0、npm 11.16.0。
+无新增依赖。
+
+GuPPy 参考源码核查：
+稳定版 v1.3.0 commit 7b79b947c3b63014aa4958b44295df3cf9c0fee0，GPL-3.0。
+通过 HTTPS 实际读取 readTevTsq.py 的 TTL 读取（378–390、443–450、465–476），
+computePsth.py 的 create_Df（120–159）、rowFormation（173–197）、
+baselineCorrection（200–215）、helper_psth（218–294）。
+论文 DOI 10.1038/s41598-021-03626-9。
+独立实现最近样本中心、相对时间 k/Fs；旧版源代码的切片与时间轴相差一位样本/端点。
+旧版总体标准差除以总试次数；本版遵循 v0.2 §11.3，使用逐时间点有效 n 和样本 SEM。
+完整参数和固定版本源码链接见 docs/photometry.md。未复制 GuPPy 源码或运行 GuPPy 应用本体。
+
+实际测试 179 + 53 + 12 + 16 + 48 = 308 项通过。
+新增 11 科学测试：TTL 边缘、滞回、跨块状态、重复/间隔、非零采集起点与最近点、
+pad/drop、基线缺失、n=0/1、手算均值/SEM、较大试次矩阵有界热图、
+完整类型/编解码/Group、损坏文件、失败保留、多节点正常执行与外部 Python MeanSEM。
+新增 2 前端渲染测试，检查热图真实数值、缺失色块、零时刻与个体曲线 n=1 不画误差带。
+真实 GuPPy LFS 公开教程数据，延续 Session 17 下载的双通道和新增的 Sample_TTL.csv。
+原始样例未提交到仓库。实际桌面 Python 管道验证和 React 渲染测试完成；
+本轮未重复 WinForms 图形窗口人工点击。
+
+$ .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+Ran 179 tests in 65.985s
+
+OK
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -W error::ResourceWarning -m unittest discover -s tests/scientific -v
+test_all_event_nodes_graph_and_atomic_restore (test_photometry_events.PhotometryEventTests.test_all_event_nodes_graph_and_atomic_restore) ... ok
+test_baseline_different_trials_and_independent_guppy_formula (test_photometry_events.PhotometryEventTests.test_baseline_different_trials_and_independent_guppy_formula) ... ok
+test_empty_and_single_trial_have_undefined_sem (test_photometry_events.PhotometryEventTests.test_empty_and_single_trial_have_undefined_sem) ... ok
+test_invalid_data_only_objects_are_rejected (test_photometry_events.PhotometryEventTests.test_invalid_data_only_objects_are_rejected) ... ok
+test_large_heatmap_only_transfers_bounded_cells (test_photometry_events.PhotometryEventTests.test_large_heatmap_only_transfers_bounded_cells) ... ok
+test_nearest_sample_ties_and_absolute_time_origin (test_photometry_events.PhotometryEventTests.test_nearest_sample_ties_and_absolute_time_origin) ... ok
+test_padded_missing_samples_counts_and_sample_sem (test_photometry_events.PhotometryEventTests.test_padded_missing_samples_counts_and_sample_sem) ... ok
+test_spacing_duplicates_and_sample_error (test_photometry_events.PhotometryEventTests.test_spacing_duplicates_and_sample_error) ... ok
+test_standard_codec_and_group_preserve_complete_data (test_photometry_events.PhotometryEventTests.test_standard_codec_and_group_preserve_complete_data) ... ok
+test_standard_mean_sem_passes_through_external_python (test_photometry_events.PhotometryEventTests.test_standard_mean_sem_passes_through_external_python) ... ok
+test_ttl_edges_hysteresis_and_recording_start (test_photometry_events.PhotometryEventTests.test_ttl_edges_hysteresis_and_recording_start) ... ok
+Ran 53 tests in 35.785s
+
+OK
+large project: 160 MiB payload, save/export/open allocation peak 3.4 MiB
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -m unittest discover -s tests/web -v
+Ran 12 tests in 2.057s
+
+OK
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -m unittest discover -s experiments/session01 -v
+Ran 16 tests in 1.292s
+
+OK
+  one Subgraph type: folded control/internal Constant -> nested compound = 12
+  branch: edit=0 calls; Run A -> left,A; Run C -> B,C; D=60 stale
+  stop: callback stayed alive until release; late result blocked; downstream not run
+  fresh process: imported source ready, mean=3.0, producer not registered
+Exit code: 0
+
+$ npm.cmd --prefix frontend test
+ℹ tests 48
+ℹ suites 0
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1722.3459
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -m pip check
+No broken requirements found.
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -m tests.codex_smoke
+Codex discovered ['edit_board', 'list_functions', 'list_library', 'manage_library', 'propose_python', 'read_board']
+read_board: empty synthetic board
+list_functions: ['Add', 'Integer Input', 'Multiply', 'Offset', 'Scale', 'Text Input']
+edit_board: 6 edits, 3 nodes, 2 links, no automatic execution
+list_library: ['UserNodes', 'Libraries']
+manage_library: nested folders on disk and in desktop response
+propose_python: Awaiting user review in ScientificFlow. No code executed.
+Explicit desktop run: ['2', '7', '28']
+Synthetic desktop grant: registered example.linear in temporary library
+manage_library: move and archive confirmed on disk and in function catalog
+Exit code: 0
+
+$ .\desktop\Build.ps1 -SideBySide
+> scientificflow-frontend@0.0.1 build
+> tsc --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 59 modules transformed.
+rendering chunks...
+computing gzip size...
+../scientificflow/web_dist/index.html                   0.78 kB │ gzip:   0.44 kB
+../scientificflow/web_dist/assets/index-B6uffwMx.css   52.89 kB │ gzip:  10.37 kB
+../scientificflow/web_dist/assets/index-BDcUuN_y.js   574.20 kB │ gzip: 185.13 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@xyflow/react/dist/index.js" may not be preserved when bundling.
+   ╭─[ node_modules/@xyflow/react/dist/index.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────
+   │       ╰──────── module level directive may not be preserved
+   │
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use no memo" in "node_modules/react-compiler-runtime/dist/index.js" may not be preserved when bundling.
+    ╭─[ node_modules/react-compiler-runtime/dist/index.js:14:1 ]
+    │
+ 14 │ "use no memo";
+    │ ───────┬──────
+    │        ╰──────── module level directive may not be preserved
+    │
+    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+────╯
+
+✓ built in 618ms
+%USERPROFILE%\Documents\ChatGPT\ScientificFlow\build\desktop-python\ScientificFlow.exe
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -m examples.photometry.build_peth_demo; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; Get-Item examples/photometry/Photometry-PETH.sfproject | Select-Object Name,Length
+Name                      Length
+----                      ------
+Photometry-PETH.sfproject 304316
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -c "from pathlib import Path; from scientificflow.project_manager import ProjectManager; p=ProjectManager(); p.open_file(Path('examples/photometry/Photometry-processing.sfproject')); assert all(p._board(b['id']).graph.run_all().executed==() for b in p.catalog()['boards']); print('Session 17 processing project reopened with zero executed nodes on both boards')"
+Session 17 processing project reopened with zero executed nodes on both boards
+Exit code: 0
+
+$ @'
+import os,hashlib,urllib.request
+from pathlib import Path
+root=Path(os.environ["TEMP"])/"sf-guppy-reference-mvo8d342"
+root.mkdir(exist_ok=True)
+base="https://media.githubusercontent.com/media/LernerLab/GuPPy/05e9c24e13d2d4dafaf5a8cbb80cbc7652189b47/stubbed_testing_data/csv/sample_data_csv_1/"
+for name in ("Sample_Control_Channel.csv","Sample_Signal_Channel.csv","Sample_TTL.csv"):
+    path=root/name
+    if not path.is_file():
+        with urllib.request.urlopen(base+name,timeout=45) as source,path.open("wb") as dest:
+            while block:=source.read(1024*1024): dest.write(block)
+    with path.open("rb") as file: print(name,path.stat().st_size,hashlib.file_digest(file,"sha256").hexdigest())
+print((root/"Sample_TTL.csv").read_text(encoding="utf-8")[:500])
+'@ | .\.venv\Scripts\python.exe -B -
+Sample_Control_Channel.csv 15790289 ffb0b0e6ded8586d1c2fefb228b8c6ccb70f22f7f19fd23fb397696ba61c9f10
+Sample_Signal_Channel.csv 15788517 e9c9bfff4e9a4a9d2a987a4627007d7b861549f03538ca9335957962a782351d
+Sample_TTL.csv 104 5160b51de14825cd2edffc91a55c3b4f146482a64281f9bbefe3520a7e0b37ef
+timestamps
+139.238440990448
+190.68911623954773
+270.35009026527405
+330.88094210624695
+410.86189556121826
+Exit code: 0
+
+$ @'
+import os,tempfile,time
+from pathlib import Path
+import numpy as np
+from scientificflow.project_manager import ProjectManager
+from scientificflow.photometry_events import align_events
+root=Path(os.environ["TEMP"])/"sf-guppy-reference-mvo8d342"
+manager=ProjectManager()
+board=manager._board()
+graph=board.graph
+prefix="scientificflow.photometry."
+def node(kind,params=None,links=None):
+    n=board.place(prefix+kind,0,0)
+    for key,value in (params or {}).items(): graph.set_parameter(n,key,value)
+    for key,(src,port) in (links or {}).items(): board.connect(src,port,n,key)
+    return n
+def signal(name):
+    f=node("file_reference",{"path":str(root/name)})
+    w=node("csv_to_regular_wave",{"sampling_rate_column":"sampling_rate","subject_id":"GuPPy_sample"},{"file":(f,"result")})
+    t=node("trim_start",links={"wave":(w,"wave")})
+    return node("moving_average",{"window_samples":100},{"wave":(t,"result")})
+s=signal("Sample_Signal_Channel.csv")
+c=signal("Sample_Control_Channel.csv")
+f=node("fit_reference",links={"signal":(s,"result"),"reference":(c,"result")})
+d=node("delta_f_over_f",links={"signal":(s,"result"),"baseline":(f,"fitted")})
+z=node("zscore",links={"wave":(d,"result")})
+ef=node("file_reference",{"path":str(root/"Sample_TTL.csv")})
+e=node("csv_to_events",{"name":"TTL","subject_id":"GuPPy_sample"},{"file":(ef,"result")})
+a=node("align_events",{"before_s":2.,"after_s":3.,"min_interval_s":2.,"boundary_policy":"pad"},{"wave":(z,"result"),"events":(e,"result")})
+b=node("baseline_trials",{"start_s":-1.5,"end_s":-.5},{"trials":(a,"trials")})
+p=node("individual_peth",links={"trials":(b,"trials")})
+h=node("peth_heatmap",links={"trials":(b,"trials")})
+start=time.perf_counter()
+report=graph.run_all()
+assert report.outcome=="completed",report.error
+print("Real full DAG",len(report.executed),"nodes",round(time.perf_counter()-start,3),"s")
+wave=graph.last_result(z)["result"];events=graph.last_result(e)["result"]
+aligned=graph.last_result(a)["trials"];corrected=graph.last_result(b)["trials"];stats=graph.last_result(p)["result"]
+before,after=round(2*wave.sampling_rate),round(3*wave.sampling_rate)
+centers=np.array([np.argmin(np.abs(wave.time-t0)) for t0 in events.time])
+offsets=np.arange(-before,after+1)
+indices=centers[:,None]+offsets
+mask=(indices>=0)&(indices<wave.time.size)
+ref=np.full(indices.shape,np.nan)
+ref[mask]=wave.signal[indices[mask]]
+times=offsets/wave.sampling_rate
+np.testing.assert_array_equal(aligned.time,times)
+np.testing.assert_array_equal(aligned.center_times,wave.time[centers])
+np.testing.assert_array_equal(aligned.trials,ref)
+baseline=(times>=-1.5)&(times<-.5)
+ref=ref-np.mean(ref[:,baseline],axis=1,keepdims=True)
+np.testing.assert_allclose(corrected.trials,ref,atol=1e-12,equal_nan=True)
+n=np.sum(np.isfinite(ref),axis=0)
+mean=np.nanmean(ref,axis=0)
+sem=np.nanstd(ref,axis=0,ddof=1)/np.sqrt(n)
+np.testing.assert_array_equal(stats.n,n)
+np.testing.assert_allclose(stats.mean,mean,atol=1e-12)
+np.testing.assert_allclose(stats.sem,sem,atol=1e-12)
+print("Events",events.time.tolist())
+print("Nearest center max |error| s",float(np.max(np.abs(aligned.center_times-events.time))))
+print("Trial matrix",aligned.trials.shape,"NaN cells",int(np.isnan(aligned.trials).sum()),"effective n",int(n.min()),int(n.max()))
+print("Baseline max abs error",float(np.nanmax(np.abs(corrected.trials-ref))),"mean",float(np.max(np.abs(stats.mean-mean))),"SEM",float(np.max(np.abs(stats.sem-sem))))
+drop,excluded=align_events(wave,events,2.,3.,2.,"drop")
+assert drop.events.size==4 and excluded.time.size==1
+print("Drop policy accepted",drop.events.size,"excluded",excluded.time.tolist())
+print("Heatmap",len(graph.last_result(h)["result"].data["matrix"]),"rows")
+with tempfile.TemporaryDirectory() as folder:
+    path=Path(folder)/"guppy_peth.sfproject"
+    manager.save_file(path)
+    manager.open_file(path)
+    assert manager._board().graph.run_all().executed==()
+    np.testing.assert_array_equal(manager._board().graph.last_result(p)["result"].mean,stats.mean)
+    print("Project save/reopen",path.stat().st_size,"bytes, zero analysis")
+'@ | .\.venv\Scripts\python.exe -B -
+Real full DAG 17 nodes 8.383 s
+Events [139.238440990448, 190.68911623954773, 270.35009026527405, 330.88094210624695, 410.86189556121826]
+Nearest center max |error| s 0.0004848761245170863
+Trial matrix (5, 5088) NaN cells 2912 effective n 4 5
+Baseline max abs error 8.881784197001252e-16 mean 1.3322676295501878e-15 SEM 2.220446049250313e-16
+Drop policy accepted 4 excluded [410.86189556121826]
+Heatmap 5 rows
+Project save/reopen 60799757 bytes, zero analysis
+Exit code: 0
+
+$ @'
+import json,os,subprocess,sys,tempfile,time
+from pathlib import Path
+root=Path.cwd()
+with tempfile.TemporaryDirectory() as folder:
+    with subprocess.Popen([sys.executable,"-E","-s","-B","-u","-m","scientificflow.desktop"],
+                          stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+                          env=dict(os.environ,LOCALAPPDATA=folder)) as proc:
+        scope=None
+        def send(op,args,grant=None):
+            req=dict(id=1,op=op,args=args,scope=scope)
+            proc.stdin.write(json.dumps(dict(request=req,grant=grant)).encode()+b"\n")
+            proc.stdin.flush()
+            reply=json.loads(proc.stdout.readline())
+            assert "error" not in reply,reply
+            return reply["value"]
+        boot=send("bootstrap",{})
+        ids=[x for x in boot["files"]["builtin"] if x.startswith("scientificflow.photometry.")]
+        assert len(ids)==19,ids
+        scope=dict(board="board-1",project=boot["view"]["project"]["id"])
+        path=root/"examples/photometry/Photometry-PETH.sfproject"
+        view=send("open",{},dict(path=str(path),overwrite=False))["view"]
+        scope["project"]=view["project"]["id"]
+        assert view["report"] is None
+        def preview(n,port="result"):
+            return send("preview",dict(node=n,port=port,path=[],offset=0))
+        ttl=preview("n13")["rows"]
+        assert len(ttl)==4,ttl
+        matrix=preview("n15","trials")
+        assert matrix["renderer"]=="photometry.heatmap" and matrix["data"]["shape"]==[3,101]
+        mean=preview("n16")
+        assert mean["renderer"]=="photometry.mean_sem" and mean["data"]["n_min"]==mean["data"]["n_max"]==3
+        assert preview("n17")["data"]["center_times"]==matrix["data"]["center_times"]
+        print("Native 19 nodes; complete board",matrix["data"]["shape"],"effective n",mean["data"]["n_min"],"TTL",ttl)
+        scope["board"]="board-2"
+        padded=preview("n4","trials")
+        assert padded["data"]["shape"]==[4,101] and None in padded["data"]["matrix"][-1]
+        stats=preview("n5")
+        assert (stats["data"]["n_min"],stats["data"]["n_max"])==(3,4)
+        print("Native padded board",padded["data"]["shape"],"effective n",(stats["data"]["n_min"],stats["data"]["n_max"]))
+        send("command",dict(action="run",payload=dict(target="n5")))
+        for _ in range(300):
+            state=send("state",dict(since=None))
+            if not state["active"]: break
+            time.sleep(.05)
+        assert state["report"]["outcome"]=="completed" and state["report"]["executed"]==["n5"]
+        saved=Path(folder)/"peth.sfproject"
+        send("save",{},dict(path=str(saved),overwrite=False))
+        scope["board"]="board-1"
+        view=send("open",{},dict(path=str(saved),overwrite=False))["view"]
+        scope["project"]=view["project"]["id"]
+        assert view["report"] is None and preview("n16")["result_key"]==mean["result_key"]
+        print("Native save/reopen",saved.stat().st_size,"bytes; MeanSEM result key unchanged")
+        proc.stdin.close()
+        assert proc.wait(timeout=10)==0
+'@ | .\.venv\Scripts\python.exe -B -
+Native 19 nodes; complete board [3, 101] effective n 3 TTL [['12.0'], ['27.0'], ['43.0'], ['59.8']]
+Native padded board [4, 101] effective n (3, 4)
+Native save/reopen 304316 bytes; MeanSEM result key unchanged
+Exit code: 0

@@ -1,0 +1,63 @@
+Session 09 · browser acceptance status · 2026-12-11 (Asia/Shanghai)
+
+User explicitly confirmed the independent test service was started:
+  .\.venv\Scripts\python.exe -B -m tests.web.session09_acceptance --port 8770
+  http://127.0.0.1:8770/
+Fixture functions are opt-in, synthetic wait / in-memory receipt only, no real external IO.
+
+Actual automation attempted Edge navigation to the service, but the origin approval gate
+denied because automatic approval review reached its usage limit. The action was not
+executed, not a local server error and not a manual denial. No browser tab or UI state was
+observed. No workaround, alternate browser/native tool or raw network access was used.
+User was informed, provided manual Step/Resume verification. User confirmed service
+startup only; actual browser lock/controls/dialog visuals not yet confirmed at this record.
+
+Separate executed evidence: 130 automatic tests (79 core, 13 scientific, 10 actual FastAPI
+ASGI, 16 isolated experiments, 12 frontend); full built assets TypeScript/Vite and pip
+check; actual original v1/v2 project disk reads without execution, v3 and receipt roundtrip.
+ASGI Step: pause at node boundary; parameter, disconnect, move requests rejected 409;
+Step, Resume, selected targets execute correct results, parameter unlock after completion.
+Actual Python Event-controlled slow call proves pause is boundary-only and Stop does not
+commit late results. Explicit per-call request ID matches node, pending rejection/stop/
+replay cannot invoke the effect. Frontend tests exercise actual shared UI control policy.
+
+Manual browser checklist (not yet verified):
+1. Ctrl+R on 8770. Place Integer Input -> Offset -> Scale. Connect typed result -> value.
+   Select Scale, Step: source result 2, Paused / Editing locked, next Offset.
+   Verify parameter editor/Apply, ports/edges, drag/delete/place, board edits disabled.
+   Step: Offset 5, still locked. Resume: Scale 20; editing enabled.
+   Shift-select Offset and Scale -> Run selected: existing source skipped, targets run once.
+2. New independent board: Acceptance · wait (seconds=10.0) -> Offset. Run downstream,
+   Pause before wait finishes. Pause requested while current call runs; then Paused,
+   result only source, no downstream. Resume completes. Edit source when idle, start,
+   Stop before wait finishes; state remains locked until call returns, old outputs retained.
+3. New independent board: Acceptance · receipt, Run. Authorization dialog shows synthetic
+   no-file/no-network operation and frozen input value 2. Stop without approving -> no
+   successful receipt. Run again, authorize once -> memory receipt. Forced run asks again.
+4. Check dark/light visual controls (no real file operations during approval test).
+Prior S06/S07 actual native file selection/download roundtrip was not confirmed and
+was not retested. Do not alter existing user boards or terminate old services.
+
+## Follow-up · 2026-12-13
+
+User confirmed that no manual verification has been performed. The origin review
+permitted Edge navigation this time. Edge first returned ERR_CONNECTION_REFUSED.
+The independent synthetic acceptance service then reported Uvicorn startup on
+127.0.0.1:8770. Edge returned ERR_CONNECTION_TIMED_OUT. Automatic approval review
+terminated the process due to an unauthorized Visual Studio telemetry request.
+No system settings were changed. No application interaction was observed.
+
+Four additional offline rendering tests exercise the actual React node controls in
+folded and expanded layouts, React Flow port enablement, execution buttons in all
+six phases, and the rendered approval dialog. They verify static HTML only. Actual
+browser input, drag, visual layout, theme and authorization clicks remain unverified.
+The pause regression was reproduced with delayed input copying and fixed. The
+complete test counts and the interrupted dependency check are recorded separately
+in session09-lock-regression.txt. No change to the S06/S07 file-dialog evidence.
+
+2026-12-13 · Session 09 review fixes
+The new fixture with --examples started on 127.0.0.1:8773. Browser origin
+approval was declined before navigation. No interaction was attempted through
+other routes. Stopped only the temporary fixture with Ctrl+C. UI acceptance
+remains open. The latest 152 passing tests and the successful dependency check
+are recorded in session09-review-test-output.txt.

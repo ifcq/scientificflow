@@ -1,0 +1,384 @@
+Session 05 original stack: verified installed deps, builds and tests
+
+> python environment
+3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]
+Windows-11-10.0.26300-SP0
+FastAPI 0.166.0 Uvicorn 0.56.0
+exit code: 0
+
+> pip check
+No broken requirements found.
+exit code: 0
+
+> installed Python package licenses
+  File "<string>", line 1
+    from importlib.metadata import distribution; from pathlib import Path; names=[line.split("==")[0] for line in Path("requirements-web.lock").read_text().splitlines() if "==" in line]; print("\n".join(f"{n}=={distribution(n).version}: {distribution(n).metadata.get(\"License-Expression\") or distribution(n).metadata.get(\"License\") or [c for c in distribution(n).metadata.get_all(\"Classifier\",[]) if c.startswith(\"License ::\")] }" for n in names))
+                                                                                                                                                                                                                                                                            ^
+SyntaxError: unexpected character after line continuation character
+exit code: 1
+
+> installed Python package license metadata (corrected command)
+annotated-doc 0.0.7 MIT
+annotated-types 0.8.0 MIT
+anyio 4.16.0 MIT
+click 8.5.1 BSD-3-Clause
+fastapi 0.166.0 MIT
+h11 0.16.0 ['MIT']
+idna 3.21 BSD-3-Clause
+opentelemetry-api 1.46.1 Apache-2.0
+pydantic 2.14.4 MIT
+pydantic-core 2.50.5 MIT
+starlette 1.10.0 BSD-3-Clause
+typing-extensions 4.16.0 PSF-2.0
+typing-inspection 0.4.5 MIT
+uvicorn 0.56.0 BSD-3-Clause
+exit code: 0
+
+> npm ls --depth=0
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+scientificflow-frontend@0.0.1 %USERPROFILE%\Documents\ChatGPT\ScientificFlow\frontend
+├── @types/react-dom@19.3.0
+├── @types/react@19.3.3
+├── @xyflow/react@13.0.3
+├── react-dom@19.3.1
+├── react@19.3.1
+├── typescript@7.0.2
+└── vite@8.4.2
+
+exit code: 0
+
+> npm run build
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> scientificflow-frontend@0.0.1 build
+> tsc --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 38 modules transformed.
+rendering chunks...
+computing gzip size...
+../scientificflow/web_dist/index.html                   0.52 kB │ gzip:   0.32 kB
+../scientificflow/web_dist/assets/index-BnINgDS1.css   30.06 kB │ gzip:   6.20 kB
+../scientificflow/web_dist/assets/index-BHk7NjUI.js   486.30 kB │ gzip: 159.04 kB
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@xyflow/react/dist/index.js" may not be preserved when bundling.
+   ╭─[ node_modules/@xyflow/react/dist/index.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use no memo" in "node_modules/react-compiler-runtime/dist/index.js" may not be preserved when bundling.
+    ╭─[ node_modules/react-compiler-runtime/dist/index.js:14:1 ]
+    │
+ 14 │ "use no memo";
+    │ ───────┬──────  
+    │        ╰──────── module level directive may not be preserved
+    │ 
+    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+────╯
+
+✓ built in 440ms
+exit code: 0
+
+> CLI regression
+{"add": 5, "multiply": 20}
+exit code: 0
+
+> core + BoardEditor tests
+test_async_start_pins_parameters_stop_and_poll_while_running (test_graph_editor.BoardEditorTests.test_async_start_pins_parameters_stop_and_poll_while_running) ... ok
+test_incomplete_plan_is_not_executed_and_none_is_real_result (test_graph_editor.BoardEditorTests.test_incomplete_plan_is_not_executed_and_none_is_real_result) ... ok
+test_invalid_edges_and_connected_parameter_policy (test_graph_editor.BoardEditorTests.test_invalid_edges_and_connected_parameter_policy) ... ok
+test_json_command_whitelist_and_typed_controls (test_graph_editor.BoardEditorTests.test_json_command_whitelist_and_typed_controls) ... ok
+test_metadata_scalar_strictness_and_atomic_structure (test_graph_editor.BoardEditorTests.test_metadata_scalar_strictness_and_atomic_structure) ... ok
+test_polling_does_not_copy_custom_data_or_call_repr (test_graph_editor.BoardEditorTests.test_polling_does_not_copy_custom_data_or_call_repr) ... ok
+test_real_three_node_graph_with_parameter_and_layout_edits (test_graph_editor.BoardEditorTests.test_real_three_node_graph_with_parameter_and_layout_edits) ... ok
+test_board_and_instance_independence (test_graph_runtime.DAGTests.test_board_and_instance_independence) ... ok
+test_branch_manual_run_and_old_results (test_graph_runtime.DAGTests.test_branch_manual_run_and_old_results) ... ok
+test_connected_configurable_uses_only_link_then_restores_constant (test_graph_runtime.DAGTests.test_connected_configurable_uses_only_link_then_restores_constant) ... ok
+test_definition_version_change_same_value_retains_old_result (test_graph_runtime.DAGTests.test_definition_version_change_same_value_retains_old_result) ... ok
+test_failure_multi_output_atomic_stop_plan_and_recovery (test_graph_runtime.DAGTests.test_failure_multi_output_atomic_stop_plan_and_recovery) ... ok
+test_fixed_value_definition_change_and_invalid_version_swap (test_graph_runtime.DAGTests.test_fixed_value_definition_change_and_invalid_version_swap) ... ok
+test_none_and_branch_inputs_and_results_are_detached (test_graph_runtime.DAGTests.test_none_and_branch_inputs_and_results_are_detached) ... ok
+test_output_content_change_only_affects_relevant_port (test_graph_runtime.DAGTests.test_output_content_change_only_affects_relevant_port) ... ok
+test_restore_prior_pending_values_without_execution_restores_freshness (test_graph_runtime.DAGTests.test_restore_prior_pending_values_without_execution_restores_freshness) ... ok
+test_run_in_worker_snapshot_edits_and_structure_lock (test_graph_runtime.DAGTests.test_run_in_worker_snapshot_edits_and_structure_lock) ... ok
+test_same_content_same_semantics_and_changed_parameters_equal_output (test_graph_runtime.DAGTests.test_same_content_same_semantics_and_changed_parameters_equal_output) ... ok
+test_same_semantic_rewire_and_different_semantic_rewire (test_graph_runtime.DAGTests.test_same_semantic_rewire_and_different_semantic_rewire) ... ok
+test_same_semantics_after_failure_retries_but_does_not_reinvalidate (test_graph_runtime.DAGTests.test_same_semantics_after_failure_retries_but_does_not_reinvalidate) ... ok
+test_stable_topology_diamond_named_ports_and_fanout (test_graph_runtime.DAGTests.test_stable_topology_diamond_named_ports_and_fanout) ... ok
+test_stop_blocks_late_commit_and_preserves_prior_successful_nodes (test_graph_runtime.DAGTests.test_stop_blocks_late_commit_and_preserves_prior_successful_nodes) ... ok
+test_target_prepares_stale_ancestors_and_ignores_unrelated_invalid_node (test_graph_runtime.DAGTests.test_target_prepares_stale_ancestors_and_ignores_unrelated_invalid_node) ... ok
+test_validation_rejects_cycles_types_occupied_ports_and_missing_inputs (test_graph_runtime.DAGTests.test_validation_rejects_cycles_types_occupied_ports_and_missing_inputs) ... ok
+test_dataclass_content_and_trusted_custom_adapter (test_graph_runtime.FingerprintTests.test_dataclass_content_and_trusted_custom_adapter) ... ok
+test_stable_typed_content_across_processes (test_graph_runtime.FingerprintTests.test_stable_typed_content_across_processes) ... ok
+test_unknown_custom_fingerprint_fails_without_partial_commit (test_graph_runtime.FingerprintTests.test_unknown_custom_fingerprint_fails_without_partial_commit) ... ok
+test_compatibility_is_directional_and_strict (test_registration.ObjectProtocolTests.test_compatibility_is_directional_and_strict) ... ok
+test_duplicate_types_and_unknown_annotation (test_registration.ObjectProtocolTests.test_duplicate_types_and_unknown_annotation) ... ok
+test_group_and_file_value_protocol (test_registration.ObjectProtocolTests.test_group_and_file_value_protocol) ... ok
+test_all_outputs_must_validate_before_return (test_registration.RegistrationTests.test_all_outputs_must_validate_before_return) ... ok
+test_bad_annotations_and_signatures (test_registration.RegistrationTests.test_bad_annotations_and_signatures) ... ok
+test_custom_structured_output_and_value_detachment (test_registration.RegistrationTests.test_custom_structured_output_and_value_detachment) ... ok
+test_fixed_named_multi_output_and_no_implicit_tuple_split (test_registration.RegistrationTests.test_fixed_named_multi_output_and_no_implicit_tuple_split) ... ok
+test_group_file_and_scalar_ports_through_registration (test_registration.RegistrationTests.test_group_file_and_scalar_ports_through_registration) ... ok
+test_inferred_and_explicit_defaults_and_keyword_only (test_registration.RegistrationTests.test_inferred_and_explicit_defaults_and_keyword_only) ... ok
+test_invalid_bindings_do_not_call (test_registration.RegistrationTests.test_invalid_bindings_do_not_call) ... ok
+test_invalid_declarations_and_outputs (test_registration.RegistrationTests.test_invalid_declarations_and_outputs) ... ok
+test_none_is_a_real_return_and_optional_is_explicit (test_registration.RegistrationTests.test_none_is_a_real_return_and_optional_is_explicit) ... ok
+test_registered_failure_is_not_retried (test_registration.RegistrationTests.test_registered_failure_is_not_retried) ... ok
+test_three_parameter_kinds_and_independent_instances (test_registration.RegistrationTests.test_three_parameter_kinds_and_independent_instances) ... ok
+test_unregistered_function_and_duplicate_definition_rejected (test_registration.RegistrationTests.test_unregistered_function_and_duplicate_definition_rejected) ... ok
+test_actual_workflow_calls_each_function_once (test_smoke.SmokeTests.test_actual_workflow_calls_each_function_once) ... ok
+test_import_has_no_computation (test_smoke.SmokeTests.test_import_has_no_computation) ... ok
+test_invoke_once_does_not_swallow_errors_or_retry (test_smoke.SmokeTests.test_invoke_once_does_not_swallow_errors_or_retry) ... ok
+test_invoke_once_passes_named_arguments_and_real_value (test_smoke.SmokeTests.test_invoke_once_passes_named_arguments_and_real_value) ... ok
+test_module_entry_point (test_smoke.SmokeTests.test_module_entry_point) ... ok
+
+----------------------------------------------------------------------
+Ran 47 tests in 1.272s
+
+OK
+exit code: 0
+
+> actual FastAPI ASGI integration
+test_actual_three_node_commands_old_results_and_validation (test_web.WebTests.test_actual_three_node_commands_old_results_and_validation) ... ok
+test_bootstrap_and_built_assets_are_local_and_bounded (test_web.WebTests.test_bootstrap_and_built_assets_are_local_and_bounded) ... ok
+test_host_origin_session_token_and_command_limits (test_web.WebTests.test_host_origin_session_token_and_command_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.476s
+
+OK
+exit code: 0
+
+> NumPy scientific regression
+test_array_content_dtype_shape_and_readonly_graph_results (test_numpy_protocol.NumPyProtocolTests.test_array_content_dtype_shape_and_readonly_graph_results) ... ok
+test_registered_arrays_are_read_only_detached_and_preserve_metadata (test_numpy_protocol.NumPyProtocolTests.test_registered_arrays_are_read_only_detached_and_preserve_metadata) ... ok
+test_structured_dtype_field_names_and_padding (test_numpy_protocol.NumPyProtocolTests.test_structured_dtype_field_names_and_padding) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.310s
+
+OK
+exit code: 0
+
+> Session 01 regression
+test_automatic_wrap_and_authored_compound_share_subgraph (test_probe.ProbeTests.test_automatic_wrap_and_authored_compound_share_subgraph) ... ok
+test_connection_driven_parameter_and_restore (test_probe.ProbeTests.test_connection_driven_parameter_and_restore) ... ok
+test_equal_result_different_semantics_and_version (test_probe.ProbeTests.test_equal_result_different_semantics_and_version) ... ok
+test_failed_output_preserves_previous_and_none_is_result (test_probe.ProbeTests.test_failed_output_preserves_previous_and_none_is_result) ... ok
+test_foreach_reuses_subgraph_order_and_atomic_group (test_probe.ProbeTests.test_foreach_reuses_subgraph_order_and_atomic_group) ... ok
+test_manual_target_and_branch_retention (test_probe.ProbeTests.test_manual_target_and_branch_retention) ... ok
+test_named_ports_and_deterministic_topology (test_probe.ProbeTests.test_named_ports_and_deterministic_topology) ... ok
+test_read_only_array_branch_and_content_signature (test_probe.ProbeTests.test_read_only_array_branch_and_content_signature) ... ok
+test_registration_three_categories (test_probe.ProbeTests.test_registration_three_categories) ... ok
+test_same_output_changed_config_constant (test_probe.ProbeTests.test_same_output_changed_config_constant) ... ok
+test_scientific_group_through_same_subgraph (test_probe.ProbeTests.test_scientific_group_through_same_subgraph) ... ok
+test_stop_inside_loop_does_not_publish_partial_collection (test_probe.ProbeTests.test_stop_inside_loop_does_not_publish_partial_collection) ... ok
+test_stop_while_noninterruptible_callback_runs (test_probe.ProbeTests.test_stop_while_noninterruptible_callback_runs) ... ok
+test_target_prepares_stale_ancestors (test_probe.ProbeTests.test_target_prepares_stale_ancestors) ... ok
+test_validation_cycle_missing_input_wrong_type (test_probe.ProbeTests.test_validation_cycle_missing_input_wrong_type) ... ok
+test_wave_data_only_restore_then_compute_in_new_process (test_probe.ProbeTests.test_wave_data_only_restore_then_compute_in_new_process) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.877s
+
+OK
+  one Subgraph type: folded control/internal Constant -> nested compound = 12
+  branch: edit=0 calls; Run A -> left,A; Run C -> B,C; D=60 stale
+  stop: callback stayed alive until release; late result blocked; downstream not run
+  fresh process: imported source ready, mean=3.0, producer not registered
+exit code: 0
+
+Algorithm : SHA256
+Hash      : F96E4B2811F6B3F72160445571A993363D6EFD716A599CF5A6E67B66EE92F2B7
+Path      : %USERPROFILE%\Documents\ChatGPT\ScientificFlow\frontend\package-lock.json
+
+Algorithm : SHA256
+Hash      : 6F36B9FD4E1618A5D5359FE097F2F54E2CC6AD685B1941FBCCD95F12B57BEC34
+Path      : %USERPROFILE%\Documents\ChatGPT\ScientificFlow\requirements-web.lock
+
+Algorithm : SHA256
+Hash      : 287C156B99B0EAED380D39C9F5BCFCB3CF0D33B1DE620D401925D5CCC41842F5
+Path      : %USERPROFILE%\Documents\ChatGPT\ScientificFlow\ScientificFlow_开发需求与Codex实施规范_v0.2.md
+
+
+
+> offline package wheel with bundled web assets
+Processing .\.
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: scientificflow
+  Building wheel for scientificflow (pyproject.toml): started
+  Building wheel for scientificflow (pyproject.toml): finished with status 'done'
+  Created wheel for scientificflow: filename=scientificflow-0.0.1-py3-none-any.whl size=194679 sha256=0ec64a44dd90776aa0a46e2a7109e4937445b38c9f632c3cf91fd0b20499439a
+  Stored in directory: %USERPROFILE%\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{b94cb058-3c35-4c1a-9157-48af73dfe094}\Temp\pip-ephem-wheel-cache-9x2odudw\wheels\48\bd\79\fe53ed1ef0970923f21d6708fa6c57a1074223885965c0b910
+Successfully built scientificflow
+exit code: 0
+
+> inspect wheel contents
+scientificflow/web.py
+scientificflow/web_dist/index.html
+scientificflow/web_dist/assets/index-BHk7NjUI.js
+scientificflow/web_dist/assets/index-BnINgDS1.css
+exit code: 0
+
+FINAL SESSION 05 REGRESSION (light theme verified in live Edge browser)
+
+> pip check
+No broken requirements found.
+exit code: 0
+
+> npm ls --depth=0
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+scientificflow-frontend@0.0.1 %USERPROFILE%\Documents\ChatGPT\ScientificFlow\frontend
+├── @types/react-dom@19.3.0
+├── @types/react@19.3.3
+├── @xyflow/react@13.0.3
+├── react-dom@19.3.1
+├── react@19.3.1
+├── typescript@7.0.2
+└── vite@8.4.2
+
+exit code: 0
+
+> npm run build (final)
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> scientificflow-frontend@0.0.1 build
+> tsc --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 38 modules transformed.
+rendering chunks...
+computing gzip size...
+../scientificflow/web_dist/index.html                   0.53 kB │ gzip:   0.33 kB
+../scientificflow/web_dist/assets/index-yY_M-1uJ.css   30.20 kB │ gzip:   6.22 kB
+../scientificflow/web_dist/assets/index-BeNX6FBh.js   486.32 kB │ gzip: 159.05 kB
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@xyflow/react/dist/index.js" may not be preserved when bundling.
+   ╭─[ node_modules/@xyflow/react/dist/index.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use no memo" in "node_modules/react-compiler-runtime/dist/index.js" may not be preserved when bundling.
+    ╭─[ node_modules/react-compiler-runtime/dist/index.js:14:1 ]
+    │
+ 14 │ "use no memo";
+    │ ───────┬──────  
+    │        ╰──────── module level directive may not be preserved
+    │ 
+    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+────╯
+
+✓ built in 668ms
+exit code: 0
+
+> CLI regression
+{"add": 5, "multiply": 20}
+exit code: 0
+
+> core + BoardEditor tests
+----------------------------------------------------------------------
+Ran 47 tests in 1.551s
+
+OK
+exit code: 0
+
+> FastAPI ASGI integration
+----------------------------------------------------------------------
+Ran 3 tests in 0.542s
+
+OK
+exit code: 0
+
+> NumPy scientific regression
+----------------------------------------------------------------------
+Ran 3 tests in 0.390s
+
+OK
+exit code: 0
+
+> Session 01 regression
+----------------------------------------------------------------------
+Ran 16 tests in 1.198s
+
+OK
+  one Subgraph type: folded control/internal Constant -> nested compound = 12
+  branch: edit=0 calls; Run A -> left,A; Run C -> B,C; D=60 stale
+  stop: callback stayed alive until release; late result blocked; downstream not run
+  fresh process: imported source ready, mean=3.0, producer not registered
+exit code: 0
+
+Algorithm : SHA256
+Hash      : F96E4B2811F6B3F72160445571A993363D6EFD716A599CF5A6E67B66EE92F2B7
+Path      : %USERPROFILE%\Documents\ChatGPT\ScientificFlow\frontend\package-lock.json
+
+Algorithm : SHA256
+Hash      : 6F36B9FD4E1618A5D5359FE097F2F54E2CC6AD685B1941FBCCD95F12B57BEC34
+Path      : %USERPROFILE%\Documents\ChatGPT\ScientificFlow\requirements-web.lock
+
+Algorithm : SHA256
+Hash      : 287C156B99B0EAED380D39C9F5BCFCB3CF0D33B1DE620D401925D5CCC41842F5
+Path      : %USERPROFILE%\Documents\ChatGPT\ScientificFlow\ScientificFlow_开发需求与Codex实施规范_v0.2.md
+
+
+
+> offline final wheel build
+Processing .\.
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: scientificflow
+  Building wheel for scientificflow (pyproject.toml): started
+  Building wheel for scientificflow (pyproject.toml): finished with status 'done'
+  Created wheel for scientificflow: filename=scientificflow-0.0.1-py3-none-any.whl size=361493 sha256=99acaacf8ccc755c15ac381d0e05d19c5fe4e41f89c846eb143d4a72276515f9
+  Stored in directory: %USERPROFILE%\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{23f3a70c-41c6-456f-850c-415c5d7c60ec}\Temp\pip-ephem-wheel-cache-_zp63zcz\wheels\48\bd\79\fe53ed1ef0970923f21d6708fa6c57a1074223885965c0b910
+Successfully built scientificflow
+exit code: 0
+
+> inspect final wheel
+scientificflow/web.py
+scientificflow/web_dist/index.html
+scientificflow/web_dist/assets/index-BHk7NjUI.js
+scientificflow/web_dist/assets/index-BeNX6FBh.js
+scientificflow/web_dist/assets/index-BnINgDS1.css
+scientificflow/web_dist/assets/index-yY_M-1uJ.css
+exit code: 0
+
+> clean isolated source wheel (avoids earlier incremental build cache; no source deletion)
+Processing %USERPROFILE%\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{504043a5-1063-4485-9833-4cc6b67f63fd}\Temp\sf05-clean-build-e27e90b9738c43428c20660abf860eb9\source
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: scientificflow
+  Building wheel for scientificflow (pyproject.toml): started
+  Building wheel for scientificflow (pyproject.toml): finished with status 'done'
+  Created wheel for scientificflow: filename=scientificflow-0.0.1-py3-none-any.whl size=195937 sha256=f7b22d4b723759f877c19290cb12a4e97d066b8c796f5ef969f176d61f7bac53
+  Stored in directory: %USERPROFILE%\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{504043a5-1063-4485-9833-4cc6b67f63fd}\Temp\pip-ephem-wheel-cache-avbgjwoq\wheels\75\e2\3b\6eff5d12f5da43a939c0b8b9d7fe82411e6059b55ca0b061e0
+Successfully built scientificflow
+exit code: 0
+
+> verify exactly the current HTML, JS and CSS assets in clean wheel
+scientificflow/web_dist/index.html
+scientificflow/web_dist/assets/index-BeNX6FBh.js
+scientificflow/web_dist/assets/index-yY_M-1uJ.css
+exit code: 0
+
+> top-level npm package license metadata
+@xyflow/react 13.0.3 MIT
+react 19.3.1 MIT
+react-dom 19.3.1 MIT
+@types/react 19.3.3 MIT
+@types/react-dom 19.3.0 MIT
+typescript 7.0.2 Apache-2.0
+vite 8.4.2 MIT
+exit code: 0

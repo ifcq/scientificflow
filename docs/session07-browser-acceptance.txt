@@ -1,0 +1,13 @@
+ScientificFlow Session 07 — browser acceptance, 2026-12-11 Asia/Shanghai
+
+User launched a separate 8768 service. Browser Edge connected to new empty project; 8766 and original user boards were not changed.
+
+1. On Untitled board, place Integer Input n1 and Offset n2; click typed ports n1.result -> n2.value. Explicit Run Offset: Current 2 and 5; footer 2 executed, 0 skipped, plan n1 -> n2.
+2. Click n1 header, Shift-click n2 header. Copy (2) shown. Click Copy (2), Paste (2) enabled and copied count 2. No additional execution. Native window.prompt for new board interrupted browser automation; revised UI to themed app dialog and built again. The test project remains in user-run 8768 process.
+3. Reopened rebuilt UI; first board still Current 2/5, clipboard 2. Click + Board: in-app New board form; fill Acceptance copy, Create board. Second tab selected, 0 nodes/0 links, Paste (2). Click Paste: n3 Integer Input and n4 Offset, remapped edge n3 -> n4, current 2/5, no run/plan displayed. Actual screenshot shows both independent tabs and linked nodes.
+4. Change n3 value to 7, Apply only: n3 Stale / old 2, n4 Stale / old 5, no analysis. Switch back to Untitled board: original n1 value 2, n2 result 5, both Current, original IDs and edge unchanged. Tab-specific results independent.
+5. Click Save. Actual browser shows "Untitled project is ready to save", 4,879 bytes, all boards and current results, Download project blob link. Clicked link; no disk path observed. Browser tab marked handoff for user.
+6. Browser native Open round-trip pending user manual file selection (previous Session 06 observed extension denies setFiles due file URL permission). Do not bypass or claim user action performed. User was asked to save and reopen the test project. Core disk save/open and fresh-process zero-call restore, plus ASGI upload/download actual binary project with stale/clean boards, are separate fully passed evidence.
+7. Independently generated synthetic build/session07-ui/acceptance.sfproject, 4,883 bytes from production ProjectManager.save_file. Actual open_file restored original 5 Current and copied 5 Stale with value 7; fixture only uses built-in nodes, no user data.
+
+Session 06 manual file test: user explicitly replied "还未测试". Do not count as verified. User explicitly authorized next Session 07. All prior observed browser acceptance remains valid.

@@ -1,0 +1,67 @@
+千奥星科 TDMS 导入专项 · 2026-12-19
+Windows / CPython 3.14.7 / NumPy 2.5.3 / SciPy 1.18.1 / npTDMS 1.14.0
+安装命令：.\.venv\Scripts\python.exe -m pip install npTDMS==1.14.0
+Successfully installed npTDMS-1.14.0
+pip show npTDMS: License-Expression: LGPL-3.0-only; Requires: numpy
+
+实际实验记录测试（仅本机读取；实验文件和临时项目未加入仓库）
+通过 ProjectManager、BoardEditor、File reference、真实节点注册及 Graph.run_all/run_node 运行。
+用 TdmsFile.read 直接读取指定组/通道与 Wave.signal 逐点 array_equal，
+Wave.time 与 arange(N)/Fs 逐点 array_equal；检查 name、channel、sampling_rate。
+记录 01.tdms 组 Fiber photometry；三色三文件组 未命名；均含 未命名 1。
+实测三色 TDMS 属性 wf_increment=1.0，使用用户指定的固定 40 Hz 时间轴。
+
+mono 39297 samples, 50 Hz, final t=785.920 s, max sample error=0
+Cal470 -> Cal470: 432684 samples, 40 Hz, final t=10817.075 s, max sample error=0
+Cal470 -> Cal405: 432684 samples, 40 Hz, final t=10817.075 s, max sample error=0
+Cal470 -> Cal580: 432684 samples, 40 Hz, final t=10817.075 s, max sample error=0
+Cal405 -> Cal470: 432684 samples, 40 Hz, final t=10817.075 s, max sample error=0
+Cal405 -> Cal405: 432684 samples, 40 Hz, final t=10817.075 s, max sample error=0
+Cal405 -> Cal580: 432684 samples, 40 Hz, final t=10817.075 s, max sample error=0
+Cal580 -> Cal470: 432684 samples, 40 Hz, final t=10817.075 s, max sample error=0
+Cal580 -> Cal405: 432684 samples, 40 Hz, final t=10817.075 s, max sample error=0
+Cal580 -> Cal580: 432684 samples, 40 Hz, final t=10817.075 s, max sample error=0
+mono alternate 39297 samples, 25 Hz, final t=1571.840 s, max sample error=0
+triple alternate Cal470 432684 samples, 40 Hz, final t=10817.075 s, max sample error=0
+triple alternate Cal405 432684 samples, 40 Hz, final t=10817.075 s, max sample error=0
+triple alternate Cal580 432684 samples, 40 Hz, final t=10817.075 s, max sample error=0
+catalog: 从千奥星科单色记录数据创建wave Photometry/Import Builtin/Photometry
+catalog: 从千奥星科三色记录数据创建wave Photometry/Import Builtin/Photometry
+saved temporary project: 21406684 bytes
+reopened, executed: ()
+PASS all real TDMS checks
+
+自动回归（仓库根目录；最终结果）
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+Ran 179 tests in 76.491s
+OK
+
+.\.venv\Scripts\python.exe -B -X utf8 -m unittest discover -s tests/scientific -v
+test_registered_catalog_and_atomic_results_after_missing_file (test_photometry_tdms.QianaoxingkeTdmsTests.test_registered_catalog_and_atomic_results_after_missing_file) ... ok
+test_single_default_and_editable_rate_and_channel (test_photometry_tdms.QianaoxingkeTdmsTests.test_single_default_and_editable_rate_and_channel) ... ok
+test_triple_loads_same_named_outputs_from_every_sibling (test_photometry_tdms.QianaoxingkeTdmsTests.test_triple_loads_same_named_outputs_from_every_sibling) ... ok
+test_standard_and_import_library_round_trip (test_python_workflows.PythonWorkflowTests.test_standard_and_import_library_round_trip) ... ok
+Ran 65 tests in 28.495s
+OK
+
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests/web -v
+Ran 12 tests in 2.040s
+OK
+
+.\.venv\Scripts\python.exe -B -m unittest discover -s experiments/session01 -v
+Ran 16 tests in 1.161s
+OK
+
+frontend: npm.cmd test
+tests 50
+pass 50
+fail 0
+cancelled 0
+skipped 0
+duration_ms 2568.432
+React <title> children warning（现有渲染回归提示，测试通过）。
+
+.\.venv\Scripts\python.exe -m pip check
+No broken requirements found.
+
+总计 322 项通过。实际节点目录及后端图执行均验证；未重复真实 WinForms 窗口人工点击、桌面构建或 Codex RPC。

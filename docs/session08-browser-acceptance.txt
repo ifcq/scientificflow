@@ -1,0 +1,50 @@
+Session 08 · real Edge browser acceptance · 2026-12-11 (Asia/Shanghai)
+User started independent http://127.0.0.1:8769/; observed current Session 08 header,
+empty default board, 32 library items including 8 Group operations. Old services not touched.
+All nodes/data in this test are synthetic, placed through actual UI, not injected state.
+
+[1] Ordinary wrapper, real internal parameter and external override
+- Place Integer Input n1 (value=2) and Offset n2 (amount=3).
+- Click n1.result then n2.value; one actual Edge edge; Run Offset:
+  n1 Current 2, n2 Current 5; Run complete: 2 executed, 0 skipped.
+- Expand parameters n2. Actual UI shows Input boundary value -> raw.value,
+  Constant amount, const:amount int, connection -> raw.amount, RAW FUNCTION raw,
+  output boundary. Apply amount=7 in expanded element; n2 Stale, 5 Old, n1 Current.
+- Fold n2: amount textbox 7, Apply disabled/already applied. No run on config edit or layout.
+- Connect n1.result to n2.amount. Two edges; expand again; local 7 remains as linked
+  input, External input amount and Local connection bypassed by external boundary.
+  Run Offset: n2 Current 4, 1 executed, 1 skipped. Fold to make outputs accessible.
+  Disconnect recovery to local 7 and Fixed/instance/snapshot semantics tested in Python, not repeated in browser.
+
+[2] Group actual order and nested member inspection
+- Configure Create Group: Element type int, Input members 2; Place Group node n3.
+- n3 output group[int], required item_1/item_2. Connect n1→item_1 and n2→item_2.
+  With n2 expanded, its output was below viewport; attempted run with second link missing
+  displayed "missing Required inputs: n3.item_2" and no result. Fold and reconnect.
+  Actual 4 edges, n3 no missing input; Run n3 -> Current group[int] · 2 members;
+  1 executed, 2 skipped.
+- Inspect result: read-only Type group[int], [0] int 2 and [1] int 4.
+  Enter [1]: independent member Type int, Value 4, note entire-output export/copy.
+- Other 7 Group operators and invalid inputs/arity validated via real Python tests.
+
+[3] Wave on a separate real canvas, light and dark
+- + Board -> "Session 08 Wave acceptance"; place Float list, Float array, Create Wave.
+- Default list [0.0,1.0,2.0,3.0]; connect list.result to array.values, array.result to
+  Wave.signal, two real edges. Apply sampling_rate=4.0.
+- Run Create Wave; 3 executed, 0 skipped; all Current. Array actual output float64 shape (4,),
+  wave output "Wave · 4 samples · 4 Hz".
+- Fit view to access bottom of tall node. Click actual Inspect result: read-only Type wave,
+  Wave Signal 4 samples · 4 Hz · 0.75000 s span, "Read-only Wave signal versus seconds".
+  Screenshot visible line from x=0,y=0 to x=0.75 s,y=3.
+- Switch dark; wait for theme transition to settle, screenshot shows dark plot, axis,
+  purple trace, inspector, nodes and library; corresponding accessibility values unchanged.
+  Restored initial light preference. Browser did not run any new analysis during theme/view changes.
+
+[4] Evidence boundaries
+- This browser test did not select any local files, perform a native Save/Open round-trip,
+  or modify existing service/project data. Existing Edge extension file access limitation
+  was not bypassed. Session 06 manual file acceptance not done per user; Session 07 native
+  file save/Open not confirmed. Actual Python project and object disk round-trips, prior v1
+  compatibility, ASGI and scientific tests independently in session08-test-output.txt.
+- No claim of full arbitrary compound editing, full execution tools, formal plotting or
+  professional scientific algorithms. Session 09 not started.

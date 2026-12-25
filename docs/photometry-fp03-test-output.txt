@@ -1,0 +1,93 @@
+ScientificFlow FP03 / rolling normalization and trial Z, Windows, 2026-12-19
+Python 3.14.7, NumPy 2.5.3, SciPy 1.18.1; no new dependency.
+
+Actual source inspection:
+GuPPy preprocess.py at 7b79b947c3b63014aa4958b44295df3cf9c0fee0
+(z_score_computation, modified Z 0.6745); GuPPy compute_psth.py at
+05e9c24e13d2d4dafaf5a8cbb80cbc7652189b47 (nanmean, nanstd, baselineCorrection).
+Najafi Lab DffTraces.py commit c24ed2a650cead080ade66daa6da0d709981d882,
+sha256 fa89fa08fafdc765f7fb998683b8d99db7f7d8e38150f9b9e8a8c669068dc84a;
+rolling percentile default 60 s / 10%, reflective percentile_filter,
+NaN median filling, denominator floor. Root LICENSE and LICENSE.md returned
+404; no code copied. SciPy installed ndimage/_filters.py rank_filter dispatch
+to compiled one-dimensional rank_filter, percentile_filter uses discrete rank.
+NumPy installed sliding_window_view, median/quantile; pandas v2.3.3 online
+variance and rolling quantile source (Welford / skiplist). pMAT source clone
+did not finish; paper used for context; GuPPy code is source reference for
+trial normalization. See photometry-fp03.md for choices and exact URLs.
+
+Commands and observed results:
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests/scientific -p 'test_photometry_fp03*.py' -v
+  Ran 6 tests in 1.180s, OK
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests/scientific -v
+  Ran 86 tests in 29.585s, OK
+  large project: 160 MiB payload, save/export/open allocation peak 3.4 MiB
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+  Ran 179 tests in 71.723s, OK
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests/web -v
+  12 tests, OK
+  .\.venv\Scripts\python.exe -B -m unittest discover -s experiments/session01 -v
+  Ran 16 tests in 0.911s, OK
+  frontend: npm.cmd test
+  51 tests, all passed
+  frontend: npm.cmd run build
+  tsc and Vite build completed; preexisting size and module directive warnings.
+  .\.venv\Scripts\python.exe -m pip check
+  No broken requirements found.
+344 distinct regression tests.
+
+Independent scientific checks:
+1,2,3 population Z center 0, SD sqrt(2/3).
+1,2,4,3,100 modified Z center 0.6745, median=3, MAD=1.
+Constant windows: Z invalid, zero spread remains valid diagnostic.
+Percentile ranks across random repeated values, widths 1,3,9,51,301,
+percentiles 0,3.7,10,50,92.3,100 agree with independent NumPy
+percentile(method="linear") to tolerance 1e-12. High-offset rolling moments
+and rolling MAD checked across block boundary. Shifted sample origin retained.
+Per-row normalization accepted two independent scaled trials, excluded
+constant / missing rows; zero accepted rows yields legitimate empty trials.
+Robust delta F/F uses existing registered node: partial and all missing
+mask propagation; nonpositive valid denominator rejects. Complete input
+path retained. Full registered graph, independent export, restore zero
+calls and failed new parameter retained old output.
+
+Real GuPPy single-animal data reused from Session 17 (download/checksum
+recorded in session17-test-output.txt). Sample_Signal_Channel.csv
+SHA256 e9c9bfff4e9a4a9d2a987a4627007d7b861549f03538ca9335957962a782351d.
+Explicit anti-alias downsample by 20, 20905 samples at 50.862631225585936 Hz.
+method              width  valid center absolute error   seconds
+rolling Z            1525  19381 5.329070518200751e-15    0.450
+MAD Z                1525  19381 0.0                      0.474
+10 percentile        3051  17855 0.0                      0.004
+median               1525  19381 0.0                      0.003
+dFF all valid points independent formula max error 3.552713678800501e-15.
+Actual TTL file: 5 events, drop alignment 4 x 408, excluded 1.
+Trial Z output 4 x 408, independent formula max error 4.085620730620576e-14,
+max baseline mean 9.772275581336014e-17, SD error 3.3306690738754696e-16.
+PETH count range 4 4.
+
+Synthetic slow drift and short pulse test:
+t=arange(30001)/50, base=100+.02*t+2*sin(2*pi*t/180),
+pulse=10*exp(-((t-300)/.5)**2). 60 s complete windows:
+median baseline RMSE vs true drift: 0.11212088017067473
+center pulse residual difference against no-pulse control: 9.967375453114144
+10th percentile baseline RMSE vs true drift: 1.2413335816489353
+center pulse residual difference: 10.0
+No labeled drift/pulse ground truth for real recording.
+
+Example:
+  .\.venv\Scripts\python.exe -B -m examples.photometry.build_normalization_demo
+  Photometry-normalization.sfproject 543678 bytes, two boards 7 and 6 nodes.
+Opened six Photometry project files and invoked explicit Run All on all boards:
+Photometry-group.sfproject 7 completed ()
+Photometry-import.sfproject 5 completed ()
+Photometry-normalization.sfproject 7 completed ()
+Photometry-normalization.sfproject 6 completed ()
+Photometry-PETH.sfproject 17 completed ()
+Photometry-PETH.sfproject 6 completed ()
+Photometry-processing.sfproject 14 completed ()
+Photometry-processing.sfproject 6 completed ()
+Photometry-robust.sfproject 14 completed ()
+Photometry-robust.sfproject 7 completed ()
+All previous saved projects restored without recalculation.
+Native WinForms manual interaction not repeated in this session.

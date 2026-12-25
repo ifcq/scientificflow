@@ -1,0 +1,76 @@
+ScientificFlow FP02 / robust reference and double exponential, Windows, 2026-12-19
+Existing environment: Python 3.14.7, NumPy 2.5.3, SciPy 1.18.1.
+No additional dependencies. Reference source review: RegressionSim IRLS_dFF.m
+and double_exp_decay.m at 7a570895b0c5ae526e0ed0cf5bfb8950f242224d;
+GuPPy artifact_removal.py, control_fit.py and compute_psth.py at
+05e9c24e13d2d4dafaf5a8cbb80cbc7652189b47; statsmodels robust/norms.py,
+robust_linear_model.py and base/data.py v0.14.4; pyPhotometry tools/data_import.py
+at ba908a6447477b2cbabf3f2096c881d5035227d8. Read installed SciPy
+optimize/_minpack_py.py (nan_policy omit) and earlier NumPy masked_invalid.
+Actual source methods and differences are documented in photometry-fp02.md.
+
+Commands and observed results:
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests/scientific -p 'test_photometry_fp02*.py' -v
+  Ran 5 tests in 0.363s, OK
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests/scientific -v
+  Ran 80 tests in 27.088s, OK
+  large project: 160 MiB payload, save/export/open allocation peak 3.4 MiB
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+  Ran 179 tests in 73.120s, OK
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests/web -v
+  12 tests, OK
+  .\.venv\Scripts\python.exe -B -m unittest discover -s experiments/session01 -v
+  Ran 16 tests in 1.098s, OK
+  frontend: npm.cmd test
+  51 tests, all passed
+  frontend: npm.cmd run build
+  tsc --noEmit and Vite build completed (existing size and module directive warnings)
+  .\.venv\Scripts\python.exe -m pip check
+  No broken requirements found.
+338 distinct regression tests.
+
+Synthetic reference values from direct implementation probes:
+  X = 3 + 2R + seeded Gaussian noise + sparse positive peaks.
+  Tukey slope 2.0004218104492617 intercept 2.996029830122664 weight[0] 0
+  Huber slope 2.000364219682694 intercept 2.9996989672770997 weight[0] 0.006884109461755525
+  OLS slope 1.9936063469613776 intercept 3.4337205141626246
+Independent IRLS using a weighted design matrix and identical median-centered MAD
+matched both robust fits with absolute coefficient tolerance 1e-8.
+Exact double exponential C=5,A_fast=2,A_slow=1,tau_fast=5,tau_slow=60:
+  returned (5.0, 1.9999999999999993, 1.0000000000000002,
+            4.999999999999998, 59.999999999999986)
+  RMSE = 2.16310310263607e-16
+  noisy example RMSE = 0.010024214738980923,
+  tau_fast=5.013846075596365, tau_slow=59.87787423955622
+  single exponential rejected: Double exponential decay parameters are not identifiable.
+Independent SciPy curve_fit model parameters agreed on noisy data to rtol=1e-5.
+Unit tests include exact affine fit, user-selected time window with weight zero
+outside, invalid clock/input/tuning, zero missing tolerance of current fits,
+single-exponential degeneracy and iteration limits. Delta F independent
+pointwise subtraction and missing-mask union pass. Registered graph save/open
+and failure retention of all Tukey outputs passed.
+
+Actual public GuPPy single-animal signal/control reused from Session 17.
+Source download and checksums recorded in session17-test-output.txt;
+signal SHA256 e9c9bfff4e9a4a9d2a987a4627007d7b861549f03538ca9335957962a782351d.
+Samples 418091 Hz 1017.2526245117188
+                     slope              intercept              RMSE
+OLS                  1.172057724242841  -53.65252008232096     5.41961568965358
+Tukey (4.685)        1.409603430770126  -113.5611471044592     5.730563948828059
+Huber (1.345)        1.3693550535420058 -103.45136839353918    5.63934495133312
+Tukey (1.4)          1.3566562796412307 -101.73718109115717    5.9233839359494835
+Independent Delta F subtraction max error 0.0 for all four fits.
+No labeled components; RMSE is descriptive and OLS minimizes this criterion.
+Both real channels, after explicit downsampling by 1017 to about 1 Hz:
+  signal double rejected: Double exponential decay parameters are not identifiable
+  control double rejected: Double exponential decay parameters are not identifiable
+These data did not validate a two-component decay. Synthetic matched-model
+independent verification above passed.
+
+Example generation:
+  .\.venv\Scripts\python.exe -B -m examples.photometry.build_robust_demo
+  Photometry-robust.sfproject: 1,167,983 bytes, two boards containing 14 and 7 nodes.
+  Opening and explicit Run All: completed (), completed ().
+Also opened four pre-existing Photometry projects with six boards, explicit
+Run All returned completed () for each. No old analysis functions were rerun.
+Native WinForms manual interaction was not tested this round.

@@ -1,0 +1,8 @@
+[
+  "scientificflow.standard_nodes.register_basic_nodes.<locals>.float_constant",
+  "scientificflow.standard_nodes.register_basic_nodes.<locals>.bool_constant",
+  "scientificflow.standard_nodes.register_basic_nodes.<locals>.int_constant",
+  "scientificflow.standard_nodes.register_basic_nodes.<locals>.str_constant",
+  "scientificflow.standard_nodes.register_basic_nodes.<locals>.int_list",
+  "scientificflow.standard_nodes.register_basic_nodes.<locals>.float_list"
+]

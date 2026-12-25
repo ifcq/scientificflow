@@ -1,0 +1,25 @@
+test_automatic_wrap_and_authored_compound_share_subgraph (test_probe.ProbeTests.test_automatic_wrap_and_authored_compound_share_subgraph) ... ok
+test_connection_driven_parameter_and_restore (test_probe.ProbeTests.test_connection_driven_parameter_and_restore) ... ok
+test_equal_result_different_semantics_and_version (test_probe.ProbeTests.test_equal_result_different_semantics_and_version) ... ok
+test_failed_output_preserves_previous_and_none_is_result (test_probe.ProbeTests.test_failed_output_preserves_previous_and_none_is_result) ... ok
+test_foreach_reuses_subgraph_order_and_atomic_group (test_probe.ProbeTests.test_foreach_reuses_subgraph_order_and_atomic_group) ... ok
+test_manual_target_and_branch_retention (test_probe.ProbeTests.test_manual_target_and_branch_retention) ... ok
+test_named_ports_and_deterministic_topology (test_probe.ProbeTests.test_named_ports_and_deterministic_topology) ... ok
+test_read_only_array_branch_and_content_signature (test_probe.ProbeTests.test_read_only_array_branch_and_content_signature) ... ok
+test_registration_three_categories (test_probe.ProbeTests.test_registration_three_categories) ... ok
+test_same_output_changed_config_constant (test_probe.ProbeTests.test_same_output_changed_config_constant) ... ok
+test_scientific_group_through_same_subgraph (test_probe.ProbeTests.test_scientific_group_through_same_subgraph) ... ok
+test_stop_inside_loop_does_not_publish_partial_collection (test_probe.ProbeTests.test_stop_inside_loop_does_not_publish_partial_collection) ... ok
+test_stop_while_noninterruptible_callback_runs (test_probe.ProbeTests.test_stop_while_noninterruptible_callback_runs) ... ok
+test_target_prepares_stale_ancestors (test_probe.ProbeTests.test_target_prepares_stale_ancestors) ... ok
+test_validation_cycle_missing_input_wrong_type (test_probe.ProbeTests.test_validation_cycle_missing_input_wrong_type) ... ok
+test_wave_data_only_restore_then_compute_in_new_process (test_probe.ProbeTests.test_wave_data_only_restore_then_compute_in_new_process) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.001s
+
+OK
+  one Subgraph type: folded control/internal Constant -> nested compound = 12
+  branch: edit=0 calls; Run A -> left,A; Run C -> B,C; D=60 stale
+  stop: callback stayed alive until release; late result blocked; downstream not run
+  fresh process: imported source ready, mean=3.0, producer not registered

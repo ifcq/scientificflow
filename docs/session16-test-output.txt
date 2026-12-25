@@ -1,0 +1,177 @@
+ScientificFlow Session 16 实际测试记录
+2026-12-18 (Asia/Shanghai)
+分支 codex/photometry，基线 main df7da66。
+Windows 11 10.0.26300, CPython 3.14.7 x64, NumPy 2.5.3, Node 24.18.0, npm 11.16.0。
+未新增依赖。数据均为人工合成的示例。
+
+上游研究
+$ git ls-remote https://github.com/LernerLab/GuPPy.git refs/tags/v1.3.0 refs/heads/main
+05e9c24e13d2d4dafaf5a8cbb80cbc7652189b47 refs/heads/main
+7b79b947c3b63014aa4958b44295df3cf9c0fee0 refs/tags/v1.3.0
+$ git clone --depth 1 --branch v1.3.0 https://github.com/LernerLab/GuPPy.git <临时参考目录>
+$ git -C <临时参考目录> rev-parse HEAD
+7b79b947c3b63014aa4958b44295df3cf9c0fee0
+实际读取 LICENSE 为 GPL v3；实际检查 GuPPy/readTevTsq.py import_csv、
+GuPPy/preprocess.py controlFit/deltaFF/filterSignal/helper_create_control_channel/z_score_computation、
+GuPPy/computePsth.py 对齐、基线、组平均和峰/AUC。线上核查 main commit LICENSE BSD-3-Clause，
+2.0 beta 的 IRWLS 默认及稳定 v1.3.0 的 OLS 区别。
+论文 DOI 10.1038/s41598-021-03626-9。
+详见 docs/photometry.md 的固定源码链接、公式和后续数值基准。
+未运行 GuPPy 程序。未引入其源码/测试数据；本版为独立实现。
+
+测试实际执行
+179 + 31 + 12 + 16 + 46 = 284 项。
+新增 7 项专业导入与对象测试，包含真实外部 Python 子进程及 CSV 文件删除后重开。
+Native pipe 使用生产 desktop.py 子进程及临时本机节点库，查看两个 Wave 及事件数组，显式重跑。
+Windows 原生图形窗口交互本轮未重复实测。
+
+$ .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+Ran 179 tests in 53.618s
+
+OK
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -W error::ResourceWarning -m unittest discover -s tests/scientific -v
+test_event_series_external_python_process (test_photometry_import.PhotometryImportTests.test_event_series_external_python_process) ... ok
+test_event_series_order_empty_metadata_preview_and_codec (test_photometry_import.PhotometryImportTests.test_event_series_order_empty_metadata_preview_and_codec) ... ok
+test_guppy_style_and_multichannel_csv (test_photometry_import.PhotometryImportTests.test_guppy_style_and_multichannel_csv) ... ok
+test_invalid_event_package_rejected (test_photometry_import.PhotometryImportTests.test_invalid_event_package_rejected) ... ok
+test_registered_nodes_execute_and_restore_without_csv_files (test_photometry_import.PhotometryImportTests.test_registered_nodes_execute_and_restore_without_csv_files) ... ok
+test_reject_bad_time_and_signal_data (test_photometry_import.PhotometryImportTests.test_reject_bad_time_and_signal_data) ... ok
+test_time_units_inferred_and_explicit_sampling (test_photometry_import.PhotometryImportTests.test_time_units_inferred_and_explicit_sampling) ... ok
+test_full_python_library_round_trip (test_python_workflows.PythonWorkflowTests.test_full_python_library_round_trip) ... ok
+Ran 31 tests in 18.273s
+
+OK
+large project: 160 MiB payload, save/export/open allocation peak 3.4 MiB
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -m unittest discover -s tests/web -v
+Ran 12 tests in 2.095s
+
+OK
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -m unittest discover -s experiments/session01 -v
+Ran 16 tests in 1.102s
+
+OK
+Exit code: 0
+
+$ npm.cmd --prefix frontend test
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1164.4451
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -m tests.codex_smoke
+Codex discovered ['edit_board', 'list_functions', 'list_library', 'manage_library', 'propose_python', 'read_board']
+read_board: empty synthetic board
+list_functions: ['Add', 'Integer Input', 'Multiply', 'Offset', 'Scale', 'Text Input']
+edit_board: 6 edits, 3 nodes, 2 links, no automatic execution
+list_library: ['UserNodes', 'Libraries']
+manage_library: nested folders on disk and in desktop response
+propose_python: Awaiting user review in ScientificFlow. No code executed.
+Explicit desktop run: ['2', '7', '28']
+Synthetic desktop grant: registered example.linear in temporary library
+manage_library: move and archive confirmed on disk and in function catalog
+Exit code: 0
+
+$ .\desktop\Build.ps1 -SideBySide
+> scientificflow-frontend@0.0.1 build
+> tsc --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 58 modules transformed.
+rendering chunks...
+computing gzip size...
+../scientificflow/web_dist/index.html                   0.78 kB │ gzip:   0.44 kB
+../scientificflow/web_dist/assets/index-BHTVal-m.css   52.52 kB │ gzip:  10.29 kB
+../scientificflow/web_dist/assets/index-ZDgYlaSq.js   567.17 kB │ gzip: 182.79 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@xyflow/react/dist/index.js" may not be preserved when bundling.
+   ╭─[ node_modules/@xyflow/react/dist/index.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────
+   │       ╰──────── module level directive may not be preserved
+   │
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use no memo" in "node_modules/react-compiler-runtime/dist/index.js" may not be preserved when bundling.
+    ╭─[ node_modules/react-compiler-runtime/dist/index.js:14:1 ]
+    │
+ 14 │ "use no memo";
+    │ ───────┬──────
+    │        ╰──────── module level directive may not be preserved
+    │
+    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+────╯
+
+✓ built in 619ms
+%USERPROFILE%\Documents\ChatGPT\ScientificFlow\build\desktop-python\ScientificFlow.exe
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -m examples.photometry.build_demo
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+@'
+import json, os, subprocess, sys, tempfile, time
+from pathlib import Path
+root = Path.cwd()
+with tempfile.TemporaryDirectory() as folder:
+    with subprocess.Popen([sys.executable, "-E", "-s", "-B", "-u", "-m", "scientificflow.desktop"],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          env=dict(os.environ, LOCALAPPDATA=folder)) as process:
+        scope = None
+        def send(op, args, grant=None):
+            request = dict(id=1, op=op, args=args, scope=scope)
+            process.stdin.write(json.dumps(dict(request=request, grant=grant)).encode()+b"\n")
+            process.stdin.flush()
+            reply = json.loads(process.stdout.readline())
+            assert "error" not in reply, reply
+            return reply["value"]
+        boot = send("bootstrap", {})
+        assert boot["files"]["builtin"]["scientificflow.photometry.csv_to_wave"] == "Builtin/Photometry"
+        scope = dict(board="board-1", project=boot["view"]["project"]["id"])
+        example = root/"examples/photometry/Photometry-import.sfproject"
+        view = send("open", {}, dict(path=str(example), overwrite=False))["view"]
+        scope["project"] = view["project"]["id"]
+        assert view["report"] is None
+        def peek(node):
+            return send("preview", dict(node=node,port="result",path=[],offset=0))
+        signal, control, event = peek("n3"), peek("n4"), peek("n5")
+        assert signal["points"][3] == [0.3, 104.5]
+        assert control["points"][-1] == [1.0, 47.]
+        assert event["rows"] == [["0.3"],["0.7"]]
+        print("Native pipe: Photometry catalog, saved project, two Wave previews, event preview passed")
+        send("command", dict(action="run", payload=dict(target="n3")))
+        for _ in range(200):
+            state = send("state", dict(since=None))
+            if not state["active"]:
+                break
+            time.sleep(.05)
+        assert state["report"]["outcome"] == "completed"
+        assert peek("n3")["points"][3] == [0.3,104.5]
+        print("Native explicit run:", state["report"]["executed"])
+        process.stdin.close()
+        assert process.wait(timeout=10) == 0
+'@ | .\.venv\Scripts\python.exe -B -
+Native pipe: Photometry catalog, saved project, two Wave previews, event preview passed
+Native explicit run: ['n3']
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -m pip check
+No broken requirements found.
+Exit code: 0

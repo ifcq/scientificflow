@@ -1,0 +1,64 @@
+=== Session 02: fresh isolated Python source test ===
+Python: 3.14.7
+isolated venv: True
+NumPy installed: False
+& venv_python -B -m scientificflow
+{"add": 5, "multiply": 20}
+& venv_python -B -m unittest discover -s tests -v
+test_actual_workflow_calls_each_function_once (test_smoke.SmokeTests.test_actual_workflow_calls_each_function_once) ... ok
+test_import_has_no_computation (test_smoke.SmokeTests.test_import_has_no_computation) ... ok
+test_invoke_once_does_not_swallow_errors_or_retry (test_smoke.SmokeTests.test_invoke_once_does_not_swallow_errors_or_retry) ... ok
+test_invoke_once_passes_named_arguments_and_real_value (test_smoke.SmokeTests.test_invoke_once_passes_named_arguments_and_real_value) ... ok
+test_module_entry_point (test_smoke.SmokeTests.test_module_entry_point) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.371s
+
+OK
+=== Offline build with locally installed pinned backend ===
+setuptools: 84.0.0
+Processing .\.
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: scientificflow
+  Building wheel for scientificflow (pyproject.toml): started
+  Building wheel for scientificflow (pyproject.toml): finished with status 'done'
+  Created wheel for scientificflow: filename=scientificflow-0.0.1-py3-none-any.whl size=5726 sha256=d1599a486f5bb83cbb84532b1bf9c254d0b90be4b4082d499e10b8e2284ff0e9
+  Stored in directory: %USERPROFILE%\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{aff18cc2-2cb1-4641-8ce4-c7b0bd9de398}\Temp\pip-ephem-wheel-cache-x00qc3_z\wheels\48\bd\79\fe53ed1ef0970923f21d6708fa6c57a1074223885965c0b910
+Successfully built scientificflow
+Processing %USERPROFILE%\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{aff18cc2-2cb1-4641-8ce4-c7b0bd9de398}\Temp\sf02-acceptance-a35afb3e5b684a9888ab4083be75e4b7\scientificflow-0.0.1-py3-none-any.whl
+Installing collected packages: scientificflow
+Successfully installed scientificflow-0.0.1
+=== Installed package, invoked outside checkout ===
+distribution: 0.0.1
+Requires-Dist: None
+import from: %USERPROFILE%\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{aff18cc2-2cb1-4641-8ce4-c7b0bd9de398}\Temp\sf02-acceptance-a35afb3e5b684a9888ab4083be75e4b7\venv\Lib\site-packages\scientificflow\__init__.py
+{"add": 5, "multiply": 20}
+=== Session 01 regression using existing host NumPy ===
+NumPy: 2.5.3
+test_automatic_wrap_and_authored_compound_share_subgraph (test_probe.ProbeTests.test_automatic_wrap_and_authored_compound_share_subgraph) ... ok
+test_connection_driven_parameter_and_restore (test_probe.ProbeTests.test_connection_driven_parameter_and_restore) ... ok
+test_equal_result_different_semantics_and_version (test_probe.ProbeTests.test_equal_result_different_semantics_and_version) ... ok
+test_failed_output_preserves_previous_and_none_is_result (test_probe.ProbeTests.test_failed_output_preserves_previous_and_none_is_result) ... ok
+test_foreach_reuses_subgraph_order_and_atomic_group (test_probe.ProbeTests.test_foreach_reuses_subgraph_order_and_atomic_group) ... ok
+test_manual_target_and_branch_retention (test_probe.ProbeTests.test_manual_target_and_branch_retention) ... ok
+test_named_ports_and_deterministic_topology (test_probe.ProbeTests.test_named_ports_and_deterministic_topology) ... ok
+test_read_only_array_branch_and_content_signature (test_probe.ProbeTests.test_read_only_array_branch_and_content_signature) ... ok
+test_registration_three_categories (test_probe.ProbeTests.test_registration_three_categories) ... ok
+test_same_output_changed_config_constant (test_probe.ProbeTests.test_same_output_changed_config_constant) ... ok
+test_scientific_group_through_same_subgraph (test_probe.ProbeTests.test_scientific_group_through_same_subgraph) ... ok
+test_stop_inside_loop_does_not_publish_partial_collection (test_probe.ProbeTests.test_stop_inside_loop_does_not_publish_partial_collection) ... ok
+test_stop_while_noninterruptible_callback_runs (test_probe.ProbeTests.test_stop_while_noninterruptible_callback_runs) ... ok
+test_target_prepares_stale_ancestors (test_probe.ProbeTests.test_target_prepares_stale_ancestors) ... ok
+test_validation_cycle_missing_input_wrong_type (test_probe.ProbeTests.test_validation_cycle_missing_input_wrong_type) ... ok
+test_wave_data_only_restore_then_compute_in_new_process (test_probe.ProbeTests.test_wave_data_only_restore_then_compute_in_new_process) ... ok
+  one Subgraph type: folded control/internal Constant -> nested compound = 12
+  branch: edit=0 calls; Run A -> left,A; Run C -> B,C; D=60 stale
+  stop: callback stayed alive until release; late result blocked; downstream not run
+  fresh process: imported source ready, mean=3.0, producer not registered
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.820s
+
+OK
+All commands successful (exit=0)

@@ -1,0 +1,354 @@
+ScientificFlow Session 03 actual validation
+
+> python -c environment info
+Windows-11-10.0.26300-SP0
+3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]
+NumPy 2.5.3 setuptools 84.0.0
+exit code: 0
+
+> .venv\Scripts\python.exe -c core environment info
+3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]
+NumPy available: False
+exit code: 0
+
+> .venv\Scripts\python.exe -B -m scientificflow
+{"add": 5, "multiply": 20}
+exit code: 0
+
+> .venv\Scripts\python.exe -B -m unittest discover -s tests -v
+test_compatibility_is_directional_and_strict (test_registration.ObjectProtocolTests.test_compatibility_is_directional_and_strict) ... ok
+test_duplicate_types_and_unknown_annotation (test_registration.ObjectProtocolTests.test_duplicate_types_and_unknown_annotation) ... ok
+test_group_and_file_value_protocol (test_registration.ObjectProtocolTests.test_group_and_file_value_protocol) ... ok
+test_all_outputs_must_validate_before_return (test_registration.RegistrationTests.test_all_outputs_must_validate_before_return) ... ok
+test_bad_annotations_and_signatures (test_registration.RegistrationTests.test_bad_annotations_and_signatures) ... ok
+test_custom_structured_output_and_value_detachment (test_registration.RegistrationTests.test_custom_structured_output_and_value_detachment) ... ok
+test_fixed_named_multi_output_and_no_implicit_tuple_split (test_registration.RegistrationTests.test_fixed_named_multi_output_and_no_implicit_tuple_split) ... ok
+test_group_file_and_scalar_ports_through_registration (test_registration.RegistrationTests.test_group_file_and_scalar_ports_through_registration) ... ok
+test_inferred_and_explicit_defaults_and_keyword_only (test_registration.RegistrationTests.test_inferred_and_explicit_defaults_and_keyword_only) ... ok
+test_invalid_bindings_do_not_call (test_registration.RegistrationTests.test_invalid_bindings_do_not_call) ... ok
+test_invalid_declarations_and_outputs (test_registration.RegistrationTests.test_invalid_declarations_and_outputs) ... ok
+test_none_is_a_real_return_and_optional_is_explicit (test_registration.RegistrationTests.test_none_is_a_real_return_and_optional_is_explicit) ... ok
+test_registered_failure_is_not_retried (test_registration.RegistrationTests.test_registered_failure_is_not_retried) ... ok
+test_three_parameter_kinds_and_independent_instances (test_registration.RegistrationTests.test_three_parameter_kinds_and_independent_instances) ... ok
+test_unregistered_function_and_duplicate_definition_rejected (test_registration.RegistrationTests.test_unregistered_function_and_duplicate_definition_rejected) ... ok
+test_actual_workflow_calls_each_function_once (test_smoke.SmokeTests.test_actual_workflow_calls_each_function_once) ... ok
+test_import_has_no_computation (test_smoke.SmokeTests.test_import_has_no_computation) ... ok
+test_invoke_once_does_not_swallow_errors_or_retry (test_smoke.SmokeTests.test_invoke_once_does_not_swallow_errors_or_retry) ... ok
+test_invoke_once_passes_named_arguments_and_real_value (test_smoke.SmokeTests.test_invoke_once_passes_named_arguments_and_real_value) ... ok
+test_module_entry_point (test_smoke.SmokeTests.test_module_entry_point) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.503s
+
+OK
+exit code: 0
+
+> python -B -m unittest discover -s tests/scientific -v
+test_registered_arrays_are_read_only_detached_and_preserve_metadata (test_numpy_protocol.NumPyProtocolTests.test_registered_arrays_are_read_only_detached_and_preserve_metadata) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.313s
+
+OK
+exit code: 0
+
+> python -B -m unittest discover -s experiments/session01 -v
+test_automatic_wrap_and_authored_compound_share_subgraph (test_probe.ProbeTests.test_automatic_wrap_and_authored_compound_share_subgraph) ... ok
+test_connection_driven_parameter_and_restore (test_probe.ProbeTests.test_connection_driven_parameter_and_restore) ... ok
+test_equal_result_different_semantics_and_version (test_probe.ProbeTests.test_equal_result_different_semantics_and_version) ... ok
+test_failed_output_preserves_previous_and_none_is_result (test_probe.ProbeTests.test_failed_output_preserves_previous_and_none_is_result) ... ok
+test_foreach_reuses_subgraph_order_and_atomic_group (test_probe.ProbeTests.test_foreach_reuses_subgraph_order_and_atomic_group) ... ok
+test_manual_target_and_branch_retention (test_probe.ProbeTests.test_manual_target_and_branch_retention) ... ok
+test_named_ports_and_deterministic_topology (test_probe.ProbeTests.test_named_ports_and_deterministic_topology) ... ok
+test_read_only_array_branch_and_content_signature (test_probe.ProbeTests.test_read_only_array_branch_and_content_signature) ... ok
+test_registration_three_categories (test_probe.ProbeTests.test_registration_three_categories) ... ok
+test_same_output_changed_config_constant (test_probe.ProbeTests.test_same_output_changed_config_constant) ... ok
+test_scientific_group_through_same_subgraph (test_probe.ProbeTests.test_scientific_group_through_same_subgraph) ... ok
+test_stop_inside_loop_does_not_publish_partial_collection (test_probe.ProbeTests.test_stop_inside_loop_does_not_publish_partial_collection) ... ok
+test_stop_while_noninterruptible_callback_runs (test_probe.ProbeTests.test_stop_while_noninterruptible_callback_runs) ... ok
+test_target_prepares_stale_ancestors (test_probe.ProbeTests.test_target_prepares_stale_ancestors) ... ok
+test_validation_cycle_missing_input_wrong_type (test_probe.ProbeTests.test_validation_cycle_missing_input_wrong_type) ... ok
+test_wave_data_only_restore_then_compute_in_new_process (test_probe.ProbeTests.test_wave_data_only_restore_then_compute_in_new_process) ... ok
+  one Subgraph type: folded control/internal Constant -> nested compound = 12
+  branch: edit=0 calls; Run A -> left,A; Run C -> B,C; D=60 stale
+  stop: callback stayed alive until release; late result blocked; downstream not run
+  fresh process: imported source ready, mean=3.0, producer not registered
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.923s
+
+OK
+exit code: 0
+
+> python -m pip wheel --no-deps --no-build-isolation --no-index --wheel-dir <temp> .
+Processing .\.
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: scientificflow
+  Building wheel for scientificflow (pyproject.toml): started
+  Building wheel for scientificflow (pyproject.toml): finished with status 'done'
+  Created wheel for scientificflow: filename=scientificflow-0.0.1-py3-none-any.whl size=11478 sha256=093ba3f0f69bf5f276a2b75701a24ad3102931517226a02f233eefab4a569a93
+  Stored in directory: %USERPROFILE%\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{152f2940-7797-415c-aff0-5d263d99a90a}\Temp\pip-ephem-wheel-cache-tfg1kg8d\wheels\48\bd\79\fe53ed1ef0970923f21d6708fa6c57a1074223885965c0b910
+Successfully built scientificflow
+exit code: 0
+
+> inspect local wheel metadata and contents
+Package files:
+scientificflow/__init__.py
+scientificflow/__main__.py
+scientificflow/demo.py
+scientificflow/function_library.py
+scientificflow/graph_runtime.py
+scientificflow/object_system.py
+scientificflow-0.0.1.dist-info/METADATA
+scientificflow-0.0.1.dist-info/WHEEL
+scientificflow-0.0.1.dist-info/top_level.txt
+scientificflow-0.0.1.dist-info/RECORD
+Metadata-Version: 2.4
+
+Name: scientificflow
+
+Version: 0.0.1
+
+Summary: Local scientific dataflow platform (Session 03 development baseline)
+
+Requires-Python: <3.15,>=3.14
+
+Description-Content-Type: text/markdown
+
+Provides-Extra: scientific
+
+Requires-Dist: numpy==2.5.3; extra == "scientific"
+
+
+
+# ScientificFlow
+
+
+
+面向 Windows 本地运行的 Python 科研图形化数据流环境。产品及开发计划以根目录
+
+[ScientificFlow_开发需求与Codex实施规范_v0.2.md](./ScientificFlow_开发需求与Codex实施规范_v0.2.md)
+
+为准。
+
+
+
+**当前为 Session 02 开发基线（不是可视化软件成品）。**
+
+本轮只建立仓库、可安装的 Python 包、依赖与测试入口、模块边界和真实的显式调用示例。
+
+尚未实现正式函数注册、图运行时、项目保存或前端。每轮只做用户指定的 Session。
+
+
+
+## 1. 环境与启动（Windows PowerShell）
+
+
+
+已验证 CPython **3.14.7 x64**（`.python-version` 开发版本）；本阶段支持范围为 3.14 系列（`>=3.14,<3.15`）。
+
+建议在源码根目录执行以下命令。开发虚拟环境只用于开发这份仓库，不是产品中的每项目环境管理功能。
+
+
+
+```powershell
+
+py -3.14 -m venv .venv
+
+.\.venv\Scripts\python.exe -B -m scientificflow
+
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+
+```
+
+
+
+如果系统没有 `py` 启动器，用已确认版本为 3.14 的 `python` 替换第一行。
+
+核心示例与测试依赖 Python 标准库，建好虚拟环境后无需从包源下载依赖。
+
+无需启动 HTTP 服务、Node 进程、数据库或其他后台服务。
+
+
+
+实际示例输出：
+
+
+
+```json
+
+{"add": 5, "multiply": 20}
+
+```
+
+
+
+示例确实调用 `Add(2, 3)`，将返回值 5 传给 `Multiply(5, 4)`，
+
+得到 20。导入 Python 模块不会执行分析；只有显式执行入口才调用函数。
+
+这是最小 Python 调用链，不代表已完成 DAG 调度器或图形化画板。
+
+
+
+## 2. 依赖与包安装
+
+
+
+| 范围 | 声明 |
+
+|---|---|
+
+| Python 运行时 | `pyproject.toml`：Python 3.14 系列，第三方运行时依赖为空 |
+
+| Python 构建工具 | `pyproject.toml`：`setuptools==84.0.0` |
+
+| Session 01 科学数据实验 | `requirements-experiments.lock`：`numpy==2.5.3` |
+
+| React Flow、FastAPI、SciPy、pywebview、Plotly.js | 已选技术方向，尚未引入代码所需依赖；到相应 Session 验证兼容性后加入并锁定 |
+
+
+
+可选安装本地 Python 包（包构建依赖需要能从可信包源或事先准备好的 wheel 获取）：
+
+
+
+```powershell
+
+.\.venv\Scripts\python.exe -m pip install .
+
+.\.venv\Scripts\python.exe -B -m scientificflow
+
+```
+
+
+
+若包源不可用，走第 1 节源码启动路径即可；不要求为 Session 02 核心测试安装构建工具。
+
+离线分发程序的最终 Windows 环境与第三方依赖由 Session 15 验收。
+
+
+
+## 3. 测试入口
+
+
+
+| 测试套件 | 命令 | 依赖 |
+
+|---|---|---|
+
+| 当前生产包最小调用链 | `python -B -m unittest discover -s tests -v` | 标准库 |
+
+| Session 01 隔离技术实验 | `python -B -m unittest discover -s experiments/session01 -v` | NumPy 2.5.3 |
+
+
+
+在虚拟环境中运行前者可使用第 1 节的 Python 路径。完整复现实验需要先安装锁定依赖：
+
+
+
+```powershell
+
+.\.venv\Scripts\python.exe -m pip install -r requirements-experiments.lock
+
+.\.venv\Scripts\python.exe -B -m unittest discover -s experiments/session01 -v
+
+```
+
+
+
+不要把实验代码作为正式软件实现或依赖，实验套件与正式测试独立，均长期保留。
+
+各会话新增功能的回归测试放入 `tests/`，使用合成数据、真实调用计数和明确断言；
+
+必要时增加集成/端到端测试，不隐式跳过失败项。
+
+
+
+## 4. 模块边界
+
+
+
+| 逻辑模块 | 本轮位置/状态 | 职责与约束 |
+
+|---|---|---|
+
+| Function Library | `scientificflow/function_library.py` | 当前仅两个普通带注解的示例函数；后续注册、定义及元数据 |
+
+| Graph Runtime | `scientificflow/graph_runtime.py` | 当前仅一次显式 Python 调用；后续校验、DAG、节点计算状态和提交 |
+
+| Object System | 尚未建立；拟 `scientificflow/object_system.py` 或同名包 | 数据、类型、只读预览、序列化；不引用产生函数或图历史 |
+
+| Project Manager | 尚未建立；拟 `scientificflow/project_manager.py` 或同名包 | 保存及恢复多个独立画板、必要状态和数据引用；不执行分析函数 |
+
+| Graph Editor | 尚未建立；后续 `frontend/` | React Flow 画板；Python 后端是权威计算模型，UI 不执行分析 |
+
+
+
+当前唯一入口 `scientificflow/__main__.py` 调用 `demo.run_demo()`，
+
+由 demo 显式把 Function Library 中的函数交给 Graph Runtime 执行。
+
+两个模块不相互导入，均不依赖 UI 或项目文件。对象/项目/前端未创建空架子；
+
+等对应需求开始时再建立实际实现，不提前定义大量接口。
+
+
+
+- 正式包：`scientificflow/`
+
+- 正式测试：`tests/`
+
+- 技术验证（独立保留）：`experiments/session01/`
+
+- 工程规则与任务记录：[AGENTS.md](./AGENTS.md)、[docs/DECISIONS.md](./docs/DECISIONS.md)、[docs/PROGRESS.md](./docs/PROGRESS.md)
+
+
+
+用户的实验项目和数据应保存在独立用户选择的文件夹，不放入软件代码目录。
+
+不引入溯源、历史库、全局对象数据库、云同步、额外服务或其他超出 v0.2 的系统。
+
+
+exit code: 0
+
+Algorithm : SHA256
+Hash      : 287C156B99B0EAED380D39C9F5BCFCB3CF0D33B1DE620D401925D5CCC41842F5
+Path      : %USERPROFILE%\Documents\ChatGPT\ScientificFlow\ScientificFlow_开发需求与Codex实施规范_v0.2.md
+
+
+
+> final README: offline wheel rebuild
+Processing .\.
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: scientificflow
+  Building wheel for scientificflow (pyproject.toml): started
+  Building wheel for scientificflow (pyproject.toml): finished with status 'done'
+  Created wheel for scientificflow: filename=scientificflow-0.0.1-py3-none-any.whl size=13500 sha256=ec01983aeaeda02d62b2228bf933b658cdce2be50b08c32cf0ba8838433de26b
+  Stored in directory: %USERPROFILE%\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{5a763388-9241-4f0c-8d02-5973fd4a3cc9}\Temp\pip-ephem-wheel-cache-9no8tp9f\wheels\48\bd\79\fe53ed1ef0970923f21d6708fa6c57a1074223885965c0b910
+Successfully built scientificflow
+exit code: 0
+
+> verify final wheel metadata
+Name: scientificflow
+Version: 0.0.1
+Requires-Python: <3.15,>=3.14
+Requires-Dist: ['numpy==2.5.3; extra == "scientific"']
+Provides-Extra: ['scientific']
+exit code: 0
+
+> create clean installation venv
+exit code: 0
+
+> install wheel offline without optional dependencies
+Processing %USERPROFILE%\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{5a763388-9241-4f0c-8d02-5973fd4a3cc9}\Temp\sf03-install-d697abf93b6543a9b1201ce36f311abe\scientificflow-0.0.1-py3-none-any.whl
+Installing collected packages: scientificflow
+Successfully installed scientificflow-0.0.1
+exit code: 0
+
+> installed package from outside source directory
+{"add": 5, "multiply": 20}
+%USERPROFILE%\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{5a763388-9241-4f0c-8d02-5973fd4a3cc9}\Temp\sf03-install-d697abf93b6543a9b1201ce36f311abe\venv\Lib\site-packages\scientificflow\__init__.py
+exit code: 0

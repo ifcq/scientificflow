@@ -1,0 +1,64 @@
+ScientificFlow FP01 / Wave validity, Windows, 2026-12-19
+Python 3.14.7, NumPy 2.5.3, SciPy 1.18.1 (existing environment).
+
+Source review: NumPy installed numpy/ma/core.py masked_invalid (line 2400,
+uses masked_where(~isfinite(a))), numpy/lib/_function_base_impl.py interp,
+corrcoef and median. SciPy installed ndimage/_filters.py minimum_filter1d /
+maximum_filter1d (lines 1625/1682; MAXLIST O(n)). GuPPy source and BSD license
+checked at 05e9c24e13d2d4dafaf5a8cbb80cbc7652189b47, artifact_removal.py
+addingNaNValues/retained_chunk_indices and compute_psth.py.
+
+Commands and observed results:
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+  Ran 179 tests in 75.258s, OK
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests/scientific -v
+  Ran 75 tests in 49.070s, OK
+  large project: 160 MiB payload, save/export/open allocation peak 3.4 MiB
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests/web -v
+  12 tests, OK
+  .\.venv\Scripts\python.exe -B -m unittest discover -s experiments/session01 -v
+  Ran 16 tests in 0.913s, OK
+  frontend: npm.cmd test
+  tests 51, pass 51, fail 0
+  frontend: npm.cmd run build
+  tsc --noEmit and Vite build succeeded. Existing bundle size and module directive warnings.
+  .\.venv\Scripts\python.exe -m pip check
+  No broken requirements found.
+
+Targeted reruns after final interval-boundary, precision and failure-retention checks:
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests/scientific -p 'test_wave*.py' -v
+  Ran 12 tests in 3.114s, OK
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests/scientific -p 'test_photometry_fp01*.py' -v
+  Ran 6 tests in 1.102s, OK
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests/scientific -p 'test_wave_missing.py' -v
+  Ran 4 tests, OK
+
+Old on-disk projects opened with ProjectManager.open_file and explicit Run All:
+Photometry-group.sfproject completed ()
+Photometry-import.sfproject completed ()
+Photometry-PETH.sfproject completed ()
+Photometry-processing.sfproject completed ()
+The empty executed tuple verifies no recomputation. Complete Wave serialization
+bytes and fingerprints match when an all-true mask is supplied. New mask survives
+independent export, DAG project save/open and branch copies. New masked CSV
+import -> dropout -> gap repair ran with [1,2,3,4] output. Invalid repair interval
+caused failure, retained prior result, then explicit retry succeeded.
+
+Public GuPPy single-animal sample reused from Session 17 (source and download
+record in session17-test-output.txt; signal CSV SHA256 below).
+Sample_Signal_Channel.csv
+sha256 e9c9bfff4e9a4a9d2a987a4627007d7b861549f03538ca9335957962a782351d
+418091 samples, sampling rate 1017.2526245117188 Hz.
+dropout(window=1 s, epsilon=0): flatline samples 0, intervals 0.
+Mark three raw samples 100:103 as invalid via combine_masks;
+repair_short_gaps with allowed interval [time[100],time[103]) and max gap 0.01 s:
+repaired 3, remaining 0, independent np.interp max absolute error 0.0.
+Signal/control synchronized sample, default motion_candidates: 1802 candidate
+masked samples (not ground-truth movement events). Reference fit R² 0.7247103733358458
+on 418091 samples, independent sum check absolute error 0.0; RMSE 5.41961568965358.
+
+333 distinct automated regression tests (179 core, 75 scientific, 12 Web,
+16 experimental, 51 frontend). The final minor Python changes were covered by
+targeted reruns. No new dependency. WinForms window was not manually operated.
+No labeled real motion artifact data or instrument rail calibration were supplied;
+candidate detection accuracy and physical saturation threshold are unverified.

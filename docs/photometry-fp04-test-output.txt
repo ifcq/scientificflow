@@ -1,0 +1,104 @@
+ScientificFlow FP04 / spontaneous calcium transients, Windows, 2026-12-19
+Python 3.14.7, NumPy 2.5.3, SciPy 1.18.1, no new dependency.
+
+Source review:
+GuPPy v1.3.0 GuPPy/findTransientsFreqAndAmp.py at
+7b79b947c3b63014aa4958b44295df3cf9c0fee0, processChunks/createChunks/
+calculate_freq_amp; newer src/guppy/analysis/transients.py at
+05e9c24e13d2d4dafaf5a8cbb80cbc7652189b47, processChunks/
+detect_transients_by_rise. Verified SciPy installed _peak_finding.py
+find_peaks, peak_prominences, peak_widths; optimize/_minpack_py.py curve_fit
+and integrate/_quadrature.py trapezoid. See photometry-fp04.md for URLs,
+license and exact algorithm choices. No reference code imported into production.
+
+Compatibility probe of standard result codec: float64 0x13 test array,
+float64 (1,3) array with NaN, and zero-length EventSeries roundtrip passed.
+Production event matrix uses portable plain float64 15 columns (empty 0x15),
+the structured dtype codec restriction is respected. Actual output and
+registered DAG restore tested below.
+
+Commands and actual results:
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests/scientific -p 'test_photometry_fp04*.py' -v
+  Final rerun: Ran 7 tests in 0.193s, OK
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+  Ran 179 tests in 83.914s, OK
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests/scientific -v
+  Initial run: Ran 92 tests in 56.822s, OK
+  Final run including known long-record detection: Ran 93 tests in 50.319s, OK
+  large project: 160 MiB payload, save/export/open allocation peak 3.4 MiB
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests/web -v
+  12 tests, OK
+  .\.venv\Scripts\python.exe -B -m unittest discover -s experiments/session01 -v
+  Ran 16 tests in 0.999s, OK
+  frontend: npm.cmd test
+  52 tests, pass 52, fail 0
+  frontend: npm.cmd run build
+  tsc and Vite build completed, existing size/directive warnings.
+  .\.venv\Scripts\python.exe -m pip check
+  No broken requirements found.
+352 distinct regression tests (179 core/desktop, 93 scientific, 12 Web,
+16 experimental, 52 frontend).
+
+Numerical checks:
+- Two-pass MAD compared independently per window with strict maxima; crossing
+  window boundaries, zero MAD and overlap ownership tested.
+- [0,3,1,2,0] prominences 3 and 1, threshold 2 retains first;
+  plateau midpoint rounds down, distance ties keep earlier, opposite signs
+  independent. Baseline [-1,1,-1,1] gives mean 0, SD 1; strict >3
+  excludes 3 and includes 3.1; mirrored detection signs recovered.
+- Known negative triangle amplitude -3, prominence 3, FWHM 1 s,
+  rise and decay 0.8 s, signed area -3, duration 2 s;
+  noiseless exponential decay tau 0.5 s (closed positive boundary),
+  decay RMSE <1e-8; incomplete peak missing full shape metrics.
+- 120 s with 60 s valid and 3 peaks gives 3/min. Across masked gap:
+  interval NaN. Empty peak matrix and zero frequency for nonempty valid time.
+- No-cut/no-NaN real registration test: all 6 new nodes, M02–10 output,
+  EventSeries -> Align events, independent export and zero-call project
+  restoration, bad parameter failure retains all prior peak outputs.
+- Fixed seed 42 known long record: 600 s, 50 Hz, baseline
+  0.025*sin(2*pi*t/90)+N(0,0.018), 12 alternating signed triangular
+  peaks amplitude 5, half widths 10/25/50 samples, at 20,70,...,570 s.
+  Method                 actual  detected  match (+/-2 sample, sign)  precision recall
+  MAD b=8                12      12        12                        1.0       1.0
+  Prominence min=2       12      12        12                        1.0       1.0
+  SD k=8 baseline 0–8 s  12      12        12                        1.0       1.0
+  Added as final seventh scientific unit test.
+
+Public GuPPy single-animal data reused from Session 17. Download and
+checksums recorded in session17-test-output.txt;
+signal CSV SHA256 e9c9bfff4e9a4a9d2a987a4627007d7b861549f03538ca9335957962a782351d.
+The initial exploratory raw downsample/OLS/dFF attempt correctly
+rejected a nonpositive fitted denominator; used established Session 17
+pipeline: trim 1 s, zero-phase moving average 100 samples, explicit
+downsample x20, OLS, Delta F/F, population Z. Executed reviewed pure
+GuPPy processChunks function alone in a local numerical namespace.
+Observed:
+real 20854 50.862631225585936 width 763 legacy peaks 160 ours 161
+intersection 160 extra [9155] legacy-only [] threshold errors 0.0 0.0
+The additional peak index is 763*12-1, last sample of a window, whose
+adjacent next-window sample is explicitly considered by FP04.
+default distance 161 frequency (23.560612718862576, 161, 410.0063149998737)
+complete 160 finite metrics [161,161,110,109,113,158,158,160,160]
+(amplitude,prominence,FWHM,rise,decay,tau,decay RMSE,AUC,duration)
+prominence independent max error 0.0
+No ground-truth neural activity labels on the real recording.
+
+Example:
+  .\.venv\Scripts\python.exe -B -m examples.photometry.build_transient_demo
+  Photometry-transients.sfproject 302296 bytes, two boards 11 and 4 nodes.
+Opened seven Photometry project files and explicitly Run All on all boards:
+Photometry-group.sfproject 7 completed ()
+Photometry-import.sfproject 5 completed ()
+Photometry-normalization.sfproject 7 completed ()
+Photometry-normalization.sfproject 6 completed ()
+Photometry-PETH.sfproject 17 completed ()
+Photometry-PETH.sfproject 6 completed ()
+Photometry-processing.sfproject 14 completed ()
+Photometry-processing.sfproject 6 completed ()
+Photometry-robust.sfproject 14 completed ()
+Photometry-robust.sfproject 7 completed ()
+Photometry-transients.sfproject 11 completed ()
+Photometry-transients.sfproject 4 completed ()
+All previous saved projects restored without recalculation.
+Native WinForms manual interaction not repeated; actual frontend rendering
+via React server-render test and tsc/Vite build verified.

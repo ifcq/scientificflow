@@ -1,0 +1,347 @@
+ScientificFlow Session 17 实际测试记录
+2026-12-18 (Asia/Shanghai)
+分支 codex/photometry，基线 d6c97af；main=df7da66。
+Windows 11, CPython 3.14.7 x64, NumPy 2.5.3, SciPy 1.18.1, Node 24.18.0, npm 11.16.0。
+新安装锁定 SciPy 1.18.1 win_amd64 cp314 wheel，37.4 MB，运行依赖 NumPy >=2.0.0,<2.8。
+PyPI https://pypi.org/project/scipy/1.18.1/，本机 dist-info/LICENSE.txt 主许可 BSD-3-Clause；含第三方许可证。
+GuPPy v1.3.0 commit 7b79b947c3b63014aa4958b44295df3cf9c0fee0 的公式及 2021 论文 DOI 10.1038/s41598-021-03626-9，
+来源见 docs/photometry.md。独立 SciPy/NumPy 逐点比较，未运行 GuPPy 应用本体。
+
+真实公开数据来源：GuPPy 官方教程及 testing data 说明
+https://github.com/LernerLab/GuPPy/blob/05e9c24e13d2d4dafaf5a8cbb80cbc7652189b47/stubbed_testing_data/README.md
+从 commit 05e9c24e13d2d4dafaf5a8cbb80cbc7652189b47 的 LFS 媒体 URL 下载 sample_data_csv_1，两路原文件仅本机临时验证。
+首次严格导入失败（实际采样栅格逐步误差约 1.3843e-4 相对值，时间跨度声明率网格最大残差 8.30692476938566e-06 s）。
+两路首时刻 0，末原时刻 410.999193686941，418091 点，声明 Hz 1017.2526245117188，推导 Hz 1017.2526039514814，无倒序/重复。
+显式规则网格导入以 0.01 样本容差成功，实测 0.008450241023278966 样本。
+未经启动裁剪拟合参考最小 -55.96142138131819，160 个非正分母，Delta F/F 正确拒绝。
+参考 GuPPy 参数文档选择显式 1 s 裁剪后计算；所有结果经独立公式核查。无参考漂白替代模型近乎平坦，最终明确拒绝。
+实际合成项目、真实公开数据 DAG、原生 Python 桌面通信、前端和构建测试。
+未重复 WinForms 人工窗口操作。未实施事件对齐或生物学准确性验证。
+
+全部回归 179 + 42 + 12 + 16 + 46 = 295 项通过。
+新 11 项科学测试包括人工解析 OLS 与三种 Z-score、中心化大偏置、移动平均三角冲激及奇偶窗口、
+低通相位、抗混叠降采样、已知指数参数、非法参数、规则时间网格、启动裁剪、整图与旧结果原子性。
+
+$ .\.venv\Scripts\python.exe -m pip install --only-binary=:all: scipy==1.18.1; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; .\.venv\Scripts\python.exe -m pip check; .\.venv\Scripts\python.exe -B -c "import scipy,numpy; from importlib import metadata; print('SciPy', scipy.__version__, 'NumPy', numpy.__version__); print(metadata.metadata('scipy').get('License-Expression')); print(metadata.requires('scipy')[:3])"
+Looking in indexes: https://pypi.tuna.tsinghua.edu.cn/simple
+Collecting scipy==1.18.1
+  Using cached scipy-1.18.1-cp314-cp314-win_amd64.whl (37.4 MB)
+Requirement already satisfied: numpy<2.8,>=2.0.0 in .\.venv\Lib\site-packages (from scipy==1.18.1) (2.5.3)
+Installing collected packages: scipy
+Successfully installed scipy-1.18.1
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3.1
+[notice] To update, run: %USERPROFILE%\Documents\ChatGPT\ScientificFlow\.venv\Scripts\python.exe -m pip install --upgrade pip
+No broken requirements found.
+SciPy 1.18.1 NumPy 2.5.3
+None
+['numpy<2.8,>=2.0.0', 'pytest>=8.0.0; extra == "test"', 'pytest-cov; extra == "test"']
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+Ran 179 tests in 74.481s
+
+OK
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -W error::ResourceWarning -m unittest discover -s tests/scientific -v
+test_baseline_and_mad_formula_with_actual_clock_origin (test_photometry_processing.PhotometryProcessingTests.test_baseline_and_mad_formula_with_actual_clock_origin) ... ok
+test_downsample_preserves_grid_and_removes_alias (test_photometry_processing.PhotometryProcessingTests.test_downsample_preserves_grid_and_removes_alias) ... ok
+test_explicit_regular_grid_policy_preserves_samples (test_photometry_processing.PhotometryProcessingTests.test_explicit_regular_grid_policy_preserves_samples) ... ok
+test_exponential_fit_recovers_parameters_and_optional_smoothing (test_photometry_processing.PhotometryProcessingTests.test_exponential_fit_recovers_parameters_and_optional_smoothing) ... ok
+test_full_processing_graph_restore_and_failure_keep_previous (test_photometry_processing.PhotometryProcessingTests.test_full_processing_graph_restore_and_failure_keep_previous) ... ok
+test_hand_calculated_reference_dff_and_zscore (test_photometry_processing.PhotometryProcessingTests.test_hand_calculated_reference_dff_and_zscore) ... ok
+test_invalid_inputs_have_clear_errors (test_photometry_processing.PhotometryProcessingTests.test_invalid_inputs_have_clear_errors) ... ok
+test_lowpass_attenuation_and_zero_phase (test_photometry_processing.PhotometryProcessingTests.test_lowpass_attenuation_and_zero_phase) ... ok
+test_moving_average_matches_guppy_filter_and_triangular_kernel (test_photometry_processing.PhotometryProcessingTests.test_moving_average_matches_guppy_filter_and_triangular_kernel) ... ok
+test_reference_stable_with_offset_and_multiple_blocks (test_photometry_processing.PhotometryProcessingTests.test_reference_stable_with_offset_and_multiple_blocks) ... ok
+test_warmup_trim_retains_sample_clock (test_photometry_processing.PhotometryProcessingTests.test_warmup_trim_retains_sample_clock) ... ok
+test_standard_and_import_library_round_trip (test_python_workflows.PythonWorkflowTests.test_standard_and_import_library_round_trip) ... ok
+Ran 42 tests in 20.101s
+
+OK
+large project: 160 MiB payload, save/export/open allocation peak 3.4 MiB
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -m unittest discover -s tests/web -v
+Ran 12 tests in 2.516s
+
+OK
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -m unittest discover -s experiments/session01 -v
+Ran 16 tests in 1.249s
+
+OK
+Exit code: 0
+
+$ npm.cmd --prefix frontend test
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1382.4732
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -m tests.codex_smoke
+Codex discovered ['edit_board', 'list_functions', 'list_library', 'manage_library', 'propose_python', 'read_board']
+read_board: empty synthetic board
+list_functions: ['Add', 'Integer Input', 'Multiply', 'Offset', 'Scale', 'Text Input']
+edit_board: 6 edits, 3 nodes, 2 links, no automatic execution
+list_library: ['UserNodes', 'Libraries']
+manage_library: nested folders on disk and in desktop response
+propose_python: Awaiting user review in ScientificFlow. No code executed.
+Explicit desktop run: ['2', '7', '28']
+Synthetic desktop grant: registered example.linear in temporary library
+manage_library: move and archive confirmed on disk and in function catalog
+Exit code: 0
+
+$ .\desktop\Build.ps1 -SideBySide
+> scientificflow-frontend@0.0.1 build
+> tsc --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 58 modules transformed.
+rendering chunks...
+computing gzip size...
+../scientificflow/web_dist/index.html                   0.78 kB │ gzip:   0.44 kB
+../scientificflow/web_dist/assets/index-BHTVal-m.css   52.52 kB │ gzip:  10.29 kB
+../scientificflow/web_dist/assets/index-ZDgYlaSq.js   567.17 kB │ gzip: 182.79 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@xyflow/react/dist/index.js" may not be preserved when bundling.
+   ╭─[ node_modules/@xyflow/react/dist/index.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────
+   │       ╰──────── module level directive may not be preserved
+   │
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use no memo" in "node_modules/react-compiler-runtime/dist/index.js" may not be preserved when bundling.
+    ╭─[ node_modules/react-compiler-runtime/dist/index.js:14:1 ]
+    │
+ 14 │ "use no memo";
+    │ ───────┬──────
+    │        ╰──────── module level directive may not be preserved
+    │
+    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+────╯
+
+✓ built in 644ms
+%USERPROFILE%\Documents\ChatGPT\ScientificFlow\build\desktop-python\ScientificFlow.exe
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -m examples.photometry.build_processing_demo; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; Get-ChildItem examples/photometry | Select-Object Name,Length
+Name                            Length
+----                            ------
+build_demo.py                     1711
+build_processing_demo.py          4094
+events.csv                          19
+Photometry-import.sfproject      16469
+Photometry-processing.sfproject 380630
+processing.csv                   49964
+recording.csv                      211
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -c "from pathlib import Path; from scientificflow.project_manager import ProjectManager; p=ProjectManager(); p.open_file(Path('examples/photometry/Photometry-import.sfproject')); b=p._board().graph; assert b.run_all().executed==(); print('Session 16 Photometry project reopened with zero executed nodes')"; git status -sb
+Session 16 Photometry project reopened with zero executed nodes
+Exit code: 0
+
+$ @'
+import urllib.request, hashlib, tempfile
+from pathlib import Path
+base="https://media.githubusercontent.com/media/LernerLab/GuPPy/05e9c24e13d2d4dafaf5a8cbb80cbc7652189b47/stubbed_testing_data/csv/sample_data_csv_1/"
+target=Path(tempfile.mkdtemp(prefix="sf-guppy-reference-"))
+for name in ("Sample_Control_Channel.csv","Sample_Signal_Channel.csv"):
+    path=target/name
+    with urllib.request.urlopen(base+name,timeout=45) as response, path.open("wb") as output:
+        while chunk:=response.read(1024*1024): output.write(chunk)
+    with path.open("rb") as f:
+        print(name, path.stat().st_size, hashlib.file_digest(f,"sha256").hexdigest())
+    with path.open("r",encoding="utf8") as f:
+        print("first rows:", [next(f).strip() for i in range(4)])
+print("REFERENCE_DIR", target)
+'@ | .\.venv\Scripts\python.exe -B -
+Sample_Control_Channel.csv 15790289 ffb0b0e6ded8586d1c2fefb228b8c6ccb70f22f7f19fd23fb397696ba61c9f10
+first rows: ['timestamps,data,sampling_rate', '0.0,0.5051592588424683,1017.2526245117188', '0.0009830399803392,0.4987663924694061,', '0.0019660799606784,0.4922786355018616,']
+Sample_Signal_Channel.csv 15788517 e9c9bfff4e9a4a9d2a987a4627007d7b861549f03538ca9335957962a782351d
+first rows: ['timestamps,data,sampling_rate', '0.0,0.0827529206871986,1017.2526245117188', '0.0009830399803392,0.0821014642715454,', '0.0019660799606784,0.0816619843244552,']
+REFERENCE_DIR = 系统临时目录 sf-guppy-reference-mvo8d342
+Exit code: 0
+
+$ @'
+import os
+from pathlib import Path
+import numpy as np
+from scipy.signal import filtfilt
+from scientificflow.object_system import FileObject
+from scientificflow.photometry import csv_to_regular_wave
+from scientificflow.photometry_processing import trim_start,moving_average,fit_reference,delta_f_over_f,zscore,baseline_zscore,modified_zscore,fit_bleaching,lowpass,downsample
+root=Path(os.environ['TEMP'])/'sf-guppy-reference-mvo8d342'
+s,se=csv_to_regular_wave(FileObject(str(root/'Sample_Signal_Channel.csv')),sampling_rate_column='sampling_rate')
+c,ce=csv_to_regular_wave(FileObject(str(root/'Sample_Control_Channel.csv')),sampling_rate_column='sampling_rate')
+print("public samples",s.signal.size,"Hz",s.sampling_rate,"grid_error_samples",se,ce)
+try:
+    rawfit,*_ = fit_reference(moving_average(s,100),moving_average(c,100))
+    delta_f_over_f(moving_average(s,100),rawfit)
+    raise AssertionError("Expected warm-up baseline rejection")
+except ValueError as e: print("untrimmed DFF detected:",e)
+s0,c0=s,c
+s,c=trim_start(s,1.),trim_start(c,1.)
+print("public warmup removed",s0.signal.size-s.signal.size,"retained",s.signal.size,"starts at",s.time[0])
+ss,cs=moving_average(s,100),moving_average(c,100)
+fit,a,b=fit_reference(ss,cs)
+dff=delta_f_over_f(ss,fit)
+z=zscore(dff)
+baseline=baseline_zscore(dff,10.,20.)
+modified=modified_zscore(dff)
+# Independent formula evaluation on the same original samples and explicit cut.
+mask0=s0.time>=s0.time[0]+1.
+h=np.ones(100)/100
+sr=filtfilt(h,[1.],s0.signal[mask0])
+cr=filtfilt(h,[1.],c0.signal[mask0])
+ar,br=np.polyfit(cr,sr,1)
+fr=ar*cr+br
+dr=100*(sr-fr)/fr
+zr=(dr-np.mean(dr))/np.std(dr)
+mask=(s.time>10)&(s.time<20)
+bz=(dr-np.mean(dr[mask]))/np.std(dr[mask])
+med=np.median(dr)
+mz=.6745*(dr-med)/np.median(abs(dr-med))
+for name, actual, expected in [('smooth signal',ss.signal,sr),('smooth ref',cs.signal,cr),('fitted',fit.signal,fr),('dff',dff.signal,dr),('z',z.signal,zr),('baseline z',baseline.signal,bz),('modified z',modified.signal,mz)]:
+    error=float(np.max(np.abs(actual-expected)))
+    print(name,"max_abs_error",error)
+    np.testing.assert_allclose(actual,expected,rtol=1e-9,atol=1e-9)
+print("OLS slope intercept",a,b,"reference",ar,br,"dff range",float(dff.signal.min()),float(dff.signal.max()))
+print("lowpass and decimate",downsample(lowpass(s,10.),10).signal.size)
+# Alternate no-reference fit on the same public signal; no accuracy assertion
+# about the nature of the biological changes.
+try:
+    fitted_bleach,o,amp,tau=fit_bleaching(s,savgol_window=101)
+    print("bleach public fit",o,amp,tau,"baseline_min",np.min(fitted_bleach.signal))
+except ValueError as exc:
+    print("bleach rejected public alternative",exc)
+'@ | .\.venv\Scripts\python.exe -B -
+public samples 418091 Hz 1017.2526245117188 grid_error_samples 0.008450241023278966 0.008450241023278966
+untrimmed DFF detected: Baseline is nonpositive or below the fluorescence denominator threshold
+public warmup removed 1018 retained 417073 starts at 1.000734699985306
+smooth signal max_abs_error 0.0
+smooth ref max_abs_error 0.0
+fitted max_abs_error 5.684341886080802e-14
+dff max_abs_error 3.730349362740526e-14
+z max_abs_error 1.1546319456101628e-14
+baseline z max_abs_error 1.4210854715202004e-14
+modified z max_abs_error 1.3322676295501878e-14
+OLS slope intercept 1.4008028240748647 -110.87043706641208 reference 1.4008028240748647 -110.87043706641211 dff range -4.599574478440621 12.617264277553106
+lowpass and decimate 41708
+bleach rejected public alternative Bleaching decay parameters are not identifiable
+Exit code: 0
+
+$ @'
+import os, tempfile, time
+from pathlib import Path
+import numpy as np
+from scientificflow.project_manager import ProjectManager
+root=Path(os.environ["TEMP"])/"sf-guppy-reference-mvo8d342"
+manager=ProjectManager()
+board=manager._board()
+graph=board.graph
+prefix="scientificflow.photometry."
+def node(kind, params=None, connections=None):
+    nid=board.place(prefix+kind,0,0)
+    for name,value in (params or {}).items(): graph.set_parameter(nid,name,value)
+    for name,(source,port) in (connections or {}).items(): board.connect(source,port,nid,name)
+    return nid
+def channel(name):
+    f=node("file_reference",{"path":str(root/name)})
+    w=node("csv_to_regular_wave",{"sampling_rate_column":"sampling_rate"},{"file":(f,"result")})
+    t=node("trim_start",connections={"wave":(w,"wave")})
+    return node("moving_average",{"window_samples":100},{"wave":(t,"result")})
+s=channel("Sample_Signal_Channel.csv")
+c=channel("Sample_Control_Channel.csv")
+f=node("fit_reference",connections={"signal":(s,"result"),"reference":(c,"result")})
+d=node("delta_f_over_f",connections={"signal":(s,"result"),"baseline":(f,"fitted")})
+z=node("zscore",connections={"wave":(d,"result")})
+start=time.perf_counter()
+report=graph.run_all()
+assert report.outcome=="completed",report.error
+result=graph.last_result(z)["result"]
+assert result.signal.size==417073 and abs(np.mean(result.signal))<1e-12 and abs(np.std(result.signal)-1)<1e-12
+print("Real GuPPy DAG",len(report.executed),"nodes;",result.signal.size,"samples;",round(time.perf_counter()-start,3),"seconds")
+with tempfile.TemporaryDirectory() as folder:
+    path=Path(folder)/"public.sfproject"
+    manager.save_file(path)
+    manager.open_file(path)
+    reopened=manager._board().graph
+    assert reopened.run_all().executed==()
+    np.testing.assert_array_equal(reopened.last_result(z)["result"].signal,result.signal)
+    print("Actual public DAG save/reopen",path.stat().st_size,"bytes, zero re-execution")
+'@ | .\.venv\Scripts\python.exe -B -
+Real GuPPy DAG 11 nodes; 417073 samples; 9.16 seconds
+Actual public DAG save/reopen 60118762 bytes, zero re-execution
+Exit code: 0
+
+$ @'
+import json, os, subprocess, sys, tempfile, time
+from pathlib import Path
+root=Path.cwd()
+with tempfile.TemporaryDirectory() as folder:
+    with subprocess.Popen([sys.executable,"-E","-s","-B","-u","-m","scientificflow.desktop"],
+                          stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+                          env=dict(os.environ,LOCALAPPDATA=folder)) as proc:
+        scope=None
+        def send(op,args,grant=None):
+            req=dict(id=1,op=op,args=args,scope=scope)
+            proc.stdin.write(json.dumps(dict(request=req,grant=grant)).encode()+b"\n")
+            proc.stdin.flush()
+            reply=json.loads(proc.stdout.readline())
+            assert "error" not in reply,reply
+            return reply["value"]
+        boot=send("bootstrap",{})
+        ids=[x for x in boot["files"]["builtin"] if x.startswith("scientificflow.photometry.")]
+        assert len(ids)==14,ids
+        scope=dict(board="board-1",project=boot["view"]["project"]["id"])
+        path=root/"examples/photometry/Photometry-processing.sfproject"
+        view=send("open",{},dict(path=str(path),overwrite=False))["view"]
+        scope["project"]=view["project"]["id"]
+        assert view["report"] is None
+        def preview(n,port="result"):
+            return send("preview",dict(node=n,port=port,path=[],offset=0))
+        d=preview("n9")
+        assert d["unit"]=="%" and d["samples"]==1180
+        assert preview("n10")["unit"]=="z-score"
+        assert preview("n14")["sampling_rate"]==10
+        print("Native catalog 14 nodes; reference processing DFF preview",d["samples"],d["unit"],"OLS slope",preview("n8","slope")["text"])
+        send("command",dict(action="run",payload=dict(target="n10")))
+        for _ in range(300):
+            view=send("state",dict(since=None))
+            if not view["active"]: break
+            time.sleep(.05)
+        assert view["report"]["outcome"]=="completed" and view["report"]["executed"]==["n10"]
+        scope["board"]="board-2"
+        assert preview("n4","baseline")["samples"]==1180 and preview("n5")["unit"]=="%"
+        print("Native no-reference bleaching tau",preview("n4","tau_s")["text"],"explicit n10 rerun complete")
+        saved=Path(folder)/"processing.sfproject"
+        send("save",{},dict(path=str(saved),overwrite=False))
+        scope["board"]="board-1"
+        view=send("open",{},dict(path=str(saved),overwrite=False))["view"]
+        scope["project"]=view["project"]["id"]
+        assert view["report"] is None and preview("n9")["result_key"]==d["result_key"]
+        print("Native save/reopen",saved.stat().st_size,"bytes; prior output key unchanged")
+        proc.stdin.close()
+        assert proc.wait(timeout=10)==0
+'@ | .\.venv\Scripts\python.exe -B -
+Native catalog 14 nodes; reference processing DFF preview 1180 % OLS slope 1.8024416780519275
+Native no-reference bleaching tau 26.68750093280944 explicit n10 rerun complete
+Native save/reopen 380630 bytes; prior output key unchanged
+Exit code: 0

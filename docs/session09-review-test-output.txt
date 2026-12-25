@@ -1,0 +1,171 @@
+ScientificFlow Session 09 · 2026-12-13 · Windows · CPython 3.14.7 x64 · NumPy 2.5.3 · Node v24.18.0
+工作区根目录执行，5 组独立用例。87 + 16 + 12 + 16 + 21 = 152，通过，无跳过。先构建再运行 ASGI。
+新增回归在修复前实际触发注册未拒绝、覆盖未拒绝、SystemExit 后报告缺失、长列表不可编辑、预览漏峰及大时间原点错误。下列为修复后输出。
+
+> Set-Location frontend; npm.cmd run build
+> scientificflow-frontend@0.0.1 build
+> tsc --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 44 modules transformed.
+rendering chunks...
+computing gzip size...
+../scientificflow/web_dist/index.html                   0.53 kB │ gzip:   0.33 kB
+../scientificflow/web_dist/assets/index-CJ8HkvcR.css   43.22 kB │ gzip:   8.52 kB
+../scientificflow/web_dist/assets/index-CmQbcFs7.js   518.17 kB │ gzip: 167.91 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@xyflow/react/dist/index.js" may not be preserved when bundling.
+   ╭─[ node_modules/@xyflow/react/dist/index.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use no memo" in "node_modules/react-compiler-runtime/dist/index.js" may not be preserved when bundling.
+    ╭─[ node_modules/react-compiler-runtime/dist/index.js:14:1 ]
+    │
+ 14 │ "use no memo";
+    │ ───────┬──────  
+    │        ╰──────── module level directive may not be preserved
+    │ 
+    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+────╯
+
+✓ built in 556ms
+exit 0
+
+> .\.venv\Scripts\python.exe -B -m unittest discover -s tests
+.......................................................................................
+----------------------------------------------------------------------
+Ran 87 tests in 6.300s
+
+OK
+exit 0
+
+> .\.venv\Scripts\python.exe -B -m unittest discover -s tests/scientific
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.659s
+
+OK
+exit 0
+
+> .\.venv\Scripts\python.exe -B -m unittest discover -s tests/web
+............
+----------------------------------------------------------------------
+Ran 12 tests in 2.080s
+
+OK
+exit 0
+
+> .\.venv\Scripts\python.exe -B -m unittest discover -s experiments/session01
+................
+  one Subgraph type: folded control/internal Constant -> nested compound = 12
+  branch: edit=0 calls; Run A -> left,A; Run C -> B,C; D=60 stale
+  stop: callback stayed alive until release; late result blocked; downstream not run
+  fresh process: imported source ready, mean=3.0, producer not registered
+----------------------------------------------------------------------
+Ran 16 tests in 2.015s
+
+OK
+exit 0
+
+> Set-Location frontend; npm.cmd test
+> scientificflow-frontend@0.0.1 test
+> node --test tests/*.test.mjs
+
+✔ all live execution phases lock edits and prevent a new run (4.5084ms)
+✔ another board is read-only, not a second active plan (0.4262ms)
+✔ idle plan unlocks; pending commands and uncommitted moves cannot launch runs (0.5711ms)
+✔ only plan controls can cross the editing lock (0.5522ms)
+✔ rendered parameter and port locks, expanded=false (34.4758ms)
+✔ rendered parameter and port locks, expanded=true (11.8072ms)
+✔ toolbar renders only the applicable actions at each plan boundary (10.1672ms)
+✔ numeric list drafts survive a component remount but remain hidden during execution (23.1142ms)
+✔ Step distinguishes start and continuation and requires the current pause (1.9307ms)
+✔ Wave preview labels small spans relative to an epoch origin (19.6383ms)
+✔ approval dialog displays escaped frozen inputs and disables actions during submission (3.6292ms)
+✔ a batch drag preserves every released position until one acknowledgement (4.1835ms)
+✔ placement fills visible gaps and avoids tall nodes in scrolled views (1.4459ms)
+✔ selection or busy redraw cannot reset a live drag to old server position (0.4355ms)
+✔ mouse release holds exact position through unrelated/stale view updates (0.6856ms)
+✔ successful server acknowledgement settles position and draft atomically (0.3921ms)
+✔ rejection restores authoritative layout rather than pretending to save (0.5148ms)
+✔ a different board or newly opened project cannot inherit a pending node draft (0.4627ms)
+✔ default and invalid theme preferences keep the current light appearance (3.2604ms)
+✔ the user's explicit dark/light preference survives a reload (0.5335ms)
+✔ denied browser storage does not prevent using the app (0.8383ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1329.7662
+exit 0
+
+> .\.venv\Scripts\python.exe -B -m pip check
+No broken requirements found.
+exit 0
+
+> @'
+from scientificflow.graph_editor import BoardEditor
+from scientificflow.project_manager import ProjectManager
+from time import perf_counter, monotonic, sleep
+from statistics import median
+import json
+from pathlib import Path
+for f in (Path("build/session07-ui/acceptance.sfproject"),Path("build/session08-ui/acceptance.sfproject")):
+ p=ProjectManager()
+ p.open_file(f)
+ print(f,"boards",len(p.catalog()["boards"]),"unavailable",sum(n['unavailable'] is not None for b in p.catalog()['boards'] for n in p.view(b['id'])['nodes']))
+for size in (100,300,600):
+ b=BoardEditor();p=ProjectManager(initial=b);n=b.place("scientificflow.function_library.integer_input",0,0)
+ for i in range(1,size):
+  m=b.place("scientificflow.function_library.offset",i,0)
+  b.connect(n,"result",m,"value");n=m
+ b.run(n);b.wait()
+ data=p.export_project()
+ timings=[]
+ for _ in range(3):
+  t=perf_counter();v=p.open_project(data);timings.append(perf_counter()-t)
+ t=perf_counter();raw=json.dumps(p.view(),ensure_ascii=False,separators=(',',':')).encode()
+ print(size,len(data),"open median",round(median(timings),3),"compact state bytes",len(raw),"view+json",round(perf_counter()-t,3),v['view']['nodes'][-1]['results'])
+ assert v['view']['nodes'][-1]['results']['result']==str(2+3*(size-1))
+ assert p._board().graph.run_all().executed==()
+b=p._board()
+b.set_parameter("n1","value","3")
+try:
+ b.step([n])
+ deadline=monotonic()+5
+ while b.graph.execution_progress().phase!="paused" and monotonic()<deadline: sleep(.01)
+ key=p.view()["execution"]["poll_key"]
+ assert key
+ t=perf_counter()
+ for i in range(1000): assert p.view(since=key) is None
+ print("600 paused: 1000 unchanged ProjectManager checks, no view returned, seconds",round(perf_counter()-t,4))
+finally:
+ b.stop();b.wait(5)
+'@ | .\.venv\Scripts\python.exe -B -
+build\session07-ui\acceptance.sfproject boards 2 unavailable 0
+build\session08-ui\acceptance.sfproject boards 2 unavailable 0
+100 125365 open median 0.092 compact state bytes 139643 view+json 0.01 {'result': '299'}
+300 377565 open median 0.222 compact state bytes 419443 view+json 0.025 {'result': '899'}
+600 756465 open median 0.432 compact state bytes 839410 view+json 0.052 {'result': '1799'}
+600 paused: 1000 unchanged ProjectManager checks, no view returned, seconds 0.0036
+exit 0
+
+> .\.venv\Scripts\python.exe -B -m tests.web.session09_acceptance --examples --port 8773
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8773 (Press CTRL+C to quit)
+浏览器审批未允许访问本机验收地址。仅对该临时验收进程发送 Ctrl+C，进程结束，退出码 -1073741510。没有浏览器交互通过的结论。

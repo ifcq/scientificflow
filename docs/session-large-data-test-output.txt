@@ -1,0 +1,195 @@
+ScientificFlow 大数据专项实际测试记录
+2026-12-18 (Asia/Shanghai)
+Windows 11 10.0.26300; CPython 3.14.7 x64; NumPy 2.5.3; Node 24.18.0; npm 11.16.0
+基线 Git cb14658。无新增依赖。所有数据均为合成数据；测试临时文件已清理。
+
+完整回归 179 + 24 + 12 + 16 + 46 = 277 项通过。
+新增三项大数据测试包含真实 Python 子进程、桌面 dispatch 原生文件授权路径、
+80 MiB 数组输入输出、160 MiB 项目与快照、输入修改隔离、失败保留旧值、
+写时复制、保存/重开、无隐式运行、原子覆盖、CRC 损坏拒绝、80 MiB Wave、
+大端非连续数组与降低 ZIP64 阈值后的对象及项目/嵌套对象格式往返。
+最终增强 CRC 和 ZIP64 项目测试单独复测通过。
+未执行真实原生窗口点击。Web 使用实际 ASGI 接口。
+内存指标使用 tracemalloc，仅统计 Python/被跟踪的 NumPy 分配；
+不涵盖操作系统映射页、文件缓存或 Python 子进程总内存。
+
+$ .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+Ran 179 tests in 67.662s
+
+OK
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -W error::ResourceWarning -m unittest discover -s tests/scientific -v
+Ran 24 tests in 22.506s
+
+OK
+large project: 160 MiB payload, save/export/open allocation peak 3.4 MiB
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -m unittest discover -s tests/web -v
+Ran 12 tests in 1.974s
+
+OK
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -m unittest discover -s experiments/session01 -v
+Ran 16 tests in 1.125s
+
+OK
+  one Subgraph type: folded control/internal Constant -> nested compound = 12
+  branch: edit=0 calls; Run A -> left,A; Run C -> B,C; D=60 stale
+  stop: callback stayed alive until release; late result blocked; downstream not run
+  fresh process: imported source ready, mean=3.0, producer not registered
+Exit code: 0
+
+$ npm.cmd --prefix frontend test
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1912.4239
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -W error::ResourceWarning -m unittest discover -s tests/scientific -p test_large_data.py -v
+test_large_object_worker_project_and_snapshot (test_large_data.LargeDataTests.test_large_object_worker_project_and_snapshot) ... ok
+test_large_wave_layout_and_copy_on_write (test_large_data.LargeDataTests.test_large_wave_layout_and_copy_on_write) ... ok
+test_strided_array_and_zip64_roundtrip (test_large_data.LargeDataTests.test_strided_array_and_zip64_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 30.360s
+
+OK
+large project: 160 MiB payload, save/export/open allocation peak 3.4 MiB
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -B -m tests.codex_smoke
+Codex discovered ['edit_board', 'list_functions', 'list_library', 'manage_library', 'propose_python', 'read_board']
+read_board: empty synthetic board
+list_functions: ['Add', 'Integer Input', 'Multiply', 'Offset', 'Scale', 'Text Input']
+edit_board: 6 edits, 3 nodes, 2 links, no automatic execution
+list_library: ['UserNodes', 'Libraries']
+manage_library: nested folders on disk and in desktop response
+propose_python: Awaiting user review in ScientificFlow. No code executed.
+Explicit desktop run: ['2', '7', '28']
+Synthetic desktop grant: registered example.linear in temporary library
+manage_library: move and archive confirmed on disk and in function catalog
+Exit code: 0
+
+$ .\desktop\Build.ps1 -SideBySide
+> scientificflow-frontend@0.0.1 build
+> tsc --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 58 modules transformed.
+rendering chunks...
+computing gzip size...
+../scientificflow/web_dist/index.html                   0.78 kB │ gzip:   0.44 kB
+../scientificflow/web_dist/assets/index-BHTVal-m.css   52.52 kB │ gzip:  10.29 kB
+../scientificflow/web_dist/assets/index-ZDgYlaSq.js   567.17 kB │ gzip: 182.79 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@xyflow/react/dist/index.js" may not be preserved when bundling.
+   ╭─[ node_modules/@xyflow/react/dist/index.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────
+   │       ╰──────── module level directive may not be preserved
+   │
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use no memo" in "node_modules/react-compiler-runtime/dist/index.js" may not be preserved when bundling.
+    ╭─[ node_modules/react-compiler-runtime/dist/index.js:14:1 ]
+    │
+ 14 │ "use no memo";
+    │ ───────┬──────
+    │        ╰──────── module level directive may not be preserved
+    │
+    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+────╯
+
+✓ built in 6.46s
+%USERPROFILE%\Documents\ChatGPT\ScientificFlow\build\desktop-python\ScientificFlow.exe
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -m pip check
+No broken requirements found.
+Exit code: 0
+
+实际 512 MiB 对象 / 1 GiB 项目，额外独立探针。
+从原文件导入独立源，复制第二源，保存项目，完整重新打开，检查两个数组的字节数及求和。
+未对其执行用户算法或超过 ZIP64 默认 2 GiB 切换值的真实文件。
+
+$ @'
+import gc, tempfile, time, tracemalloc
+from pathlib import Path
+import numpy as np
+from scientificflow.object_system import TypeRegistry
+from scientificflow.result_objects import write_object
+from scientificflow.project_manager import ProjectManager
+MIB = 1024**2
+with tempfile.TemporaryDirectory() as folder:
+    root = Path(folder)
+    obj, project = root/'512MiB.sfobj', root/'1GiB.sfproject'
+    spec = TypeRegistry().register_numpy()
+    start = time.perf_counter()
+    data = np.full(512*MIB//4, 3, dtype=np.int32)
+    with obj.open('wb') as file:
+        write_object(file, spec, data)
+    del data
+    manager = ProjectManager()
+    tracemalloc.start()
+    with obj.open('rb') as file:
+        source = manager.import_object(file, 0, 0)['created']
+    copy = manager._board().copy_result(source, 'result', 350, 0)
+    print(f'import {obj.stat().st_size} bytes, elapsed {time.perf_counter()-start:.2f}s', flush=True)
+    start = time.perf_counter()
+    manager.save_file(project)
+    print(f'save {project.stat().st_size} bytes, elapsed {time.perf_counter()-start:.2f}s', flush=True)
+    start = time.perf_counter()
+    manager.open_file(project)
+    graph = manager._board().graph
+    for n in (source, copy):
+        spec1, value = graph._stored_output(n, 'result')
+        assert value.nbytes == 512*MIB and int(value.sum()) == 3*value.size
+    assert graph.run_all().executed == ()
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    print(f'reopen + numerical verification {time.perf_counter()-start:.2f}s; traced peak {peak/MIB:.2f} MiB', flush=True)
+    del graph, value, manager
+    gc.collect()
+'@ | .\.venv\Scripts\python.exe -B -W error::ResourceWarning -
+import 536871340 bytes, elapsed 8.77s
+save 1073743972 bytes, elapsed 31.50s
+reopen + numerical verification 5.01s; traced peak 3.58 MiB
+Exit code: 0
+
+$ @'
+import io, subprocess, sys, tempfile, zipfile
+from pathlib import Path
+from scientificflow.python_worker import discover
+root = Path.cwd()
+with tempfile.TemporaryDirectory() as folder:
+    archive = subprocess.check_output(['git', 'archive', '--format=zip', 'HEAD', 'scientificflow'])
+    with zipfile.ZipFile(io.BytesIO(archive)) as package:
+        package.extractall(folder)
+    for name in ('python_nodes.py', 'display_nodes.py'):
+        source = root/'examples'/name
+        old = subprocess.check_output([sys.executable, '-B', '-c',
+            'from pathlib import Path; from scientificflow.python_worker import discover; import sys; print(discover(Path(sys.argv[1]))[0][0].function.contract)',
+            str(source)], cwd=folder, text=True).strip()
+        new = discover(source)[0][0].function.contract
+        print(name, 'old/new registration contract identical:', old == new, new)
+        assert old == new
+'@ | .\.venv\Scripts\python.exe -B -
+python_nodes.py old/new registration contract identical: True 57e8f1185b0333b6b19e499c1a38add029c5ea67cc94725de7f3e3353432f8cc
+display_nodes.py old/new registration contract identical: True e7058f46f97da149ef86df59343702163d217e594ba1c72c7e276d7e678fcc13
+Exit code: 0

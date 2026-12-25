@@ -1,0 +1,5 @@
+# ScientificFlow desktop scientific features, verified CPython 3.14.7 win-amd64.
+# SciPy 1.18.1 requires numpy>=2.0.0,<2.8. Runtime dependencies pinned.
+numpy==2.5.3
+scipy==1.18.1
+npTDMS==1.14.0

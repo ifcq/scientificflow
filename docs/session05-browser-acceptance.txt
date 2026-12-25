@@ -1,0 +1,60 @@
+ScientificFlow Session 05 · real browser acceptance
+Date: 2026-12-11 (Asia/Shanghai)
+Host: user's Windows 11, Microsoft Edge, real Uvicorn/FastAPI service at http://127.0.0.1:8765/
+Frontend: installed and locked @xyflow/react 13.0.3, React 19.3.1; production build, final light theme.
+Evidence type: observed browser UI and user confirmation, not simulated API calls.
+
+User ran:
+  .\.venv\Scripts\python.exe -B -m scientificflow.web --port 8765
+User confirmed: Uvicorn running on http://127.0.0.1:8765, webpage tested normally.
+
+Codex browser acceptance (actual visible UI controls; no developer-console computation):
+
+1. Opened the real page; local workspace, right Functions library (6 registered functions),
+   typed ports, node cards, viewport controls and toolbar visible. Existing user nodes:
+   n1 Integer Input, n2 Text Input, n4 Multiply; 3 nodes, 0 links.
+   Did not edit/delete/run these existing nodes.
+2. Used right library buttons Place Integer Input, Place Offset, Place Scale:
+   independent new instances n5/n6/n7; 6 nodes, 0 links; all new results absent.
+3. Clicked output n5.result then n6.value, n6.result then n7.value:
+   6 nodes, 2 links. Target missing inputs resolved. Clicked Run Scale (n7).
+   UI observed:
+   n5 result 2, Current
+   n6 result 5, Current
+   n7 result 20, Current
+   Run complete · 3 executed · 0 skipped
+   Plan: n5 → n6 → n7
+   Existing n1/n2/n4 still not run.
+4. Edited n5 value to 7 and clicked Apply:
+   n7 Stale, rendered result "20\nOld" (actual old success retained).
+   Clicked Run Scale (n7) again:
+   n5 result 7, n6 result 10, n7 result 40; Current.
+5. Attempted Text Input n2.result (str) -> n6.amount (int).
+   Browser visible error: "incompatible ports: str -> int".
+   Count remained "6 nodes · 2 links"; no invalid link.
+6. Attempted n7.result -> n5.value, which would create a cycle.
+   Browser visible error: "connection would create a data dependency cycle".
+   Count remained "6 nodes · 2 links"; no invalid link.
+7. Dragged Scale node n7 header to another position; observed movement and changed edge curve.
+   Result 40, Current after the layout edit. Fit view worked.
+8. Opened Details on n7. Visible read-only summary:
+   NODE DETAILS / Scale / Current / Instance n7 / Definition version 1 / Category Math
+   value int: n6.result
+   factor int: Local Constant: 4
+   Latest successful results / result / 40
+   "Read-only summary. Inspecting a node never executes it."
+   Closed detail pane. Searched "scale": Place Scale count 1, Place Offset count 0.
+   Cleared search.
+
+Final browser view: light neutral canvas, right-hand library, 6 nodes and 2 links,
+working n5 -> n6 -> n7 test flow with results 7, 10, 40 and Current status.
+Original user nodes retained; created test flow remains in the user's in-memory board.
+
+Scope note: the actual browser verified click placement, click-to-connect, parameter apply,
+explicit run, stale results, type/cycle errors, moving a node, fit view, details, and search.
+Library drag/drop implementation is present but was not separately exercised by Codex in this
+acceptance. Multi-board, persistence, complete object inspector, full compound parameter graph,
+full execution tools and scientific algorithms are later sessions.
+
+Result: Session 05 core UI acceptance passed. Automated build/ASGI/core evidence is in
+session05-resolved-test-output.txt. This record does not claim 69 browser tests.

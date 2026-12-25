@@ -1,0 +1,30 @@
+# Local development environments and Python build/test outputs
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+/ScientificFlow.lnk
+dist/
+*.egg-info/
+
+# Future frontend generated outputs
+node_modules/
+*.tsbuildinfo
+scientificflow/web_dist/
+
+# Local settings, secrets, and editor artifacts
+.env
+.env.local
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Keep experimental data and user project folders outside the source checkout.
+/.codex/config.toml

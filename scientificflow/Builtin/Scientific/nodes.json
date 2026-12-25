@@ -1,0 +1,8 @@
+[
+  "scientificflow.standard_nodes.register_scientific_nodes.<locals>.float_array",
+  "scientificflow.standard_nodes.register_scientific_nodes.<locals>.integer_array",
+  "scientificflow.standard_nodes.register_scientific_nodes.<locals>.create_wave",
+  "scientificflow.standard_nodes.register_scientific_nodes.<locals>.create_masked_wave",
+  "scientificflow.standard_nodes.register_scientific_nodes.<locals>.wave_from_time",
+  "scientificflow.standard_nodes.register_scientific_nodes.<locals>.slice_wave"
+]

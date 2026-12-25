@@ -1,0 +1,254 @@
+Session 09 · 2026-12-13 · offline execution and component regression
+287C156B99B0EAED380D39C9F5BCFCB3CF0D33B1DE620D401925D5CCC41842F5
+=== python -B -m unittest discover -s tests -p test_execution_controls.py -k during_input_copy -v ===
+test_pause_during_input_copy_prevents_call_until_resumed (test_execution_controls.ExecutionControlTests.test_pause_during_input_copy_prevents_call_until_resumed) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.009s
+
+OK
+exit=0
+=== npm.cmd test ===
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> scientificflow-frontend@0.0.1 test
+> node --test tests/*.test.mjs
+
+✔ all live execution phases lock edits and prevent a new run (2.4749ms)
+✔ another board is read-only, not a second active plan (0.5045ms)
+✔ idle plan unlocks; pending commands and uncommitted moves cannot launch runs (0.6457ms)
+✔ only plan controls can cross the editing lock (0.5177ms)
+✔ rendered parameter and port locks, expanded=false (26.645ms)
+✔ rendered parameter and port locks, expanded=true (9.441ms)
+✔ toolbar renders only the applicable actions at each plan boundary (7.19ms)
+✔ approval dialog displays escaped frozen inputs and disables both choices during submission (4.3968ms)
+✔ selection or busy redraw cannot reset a live drag to old server position (6.0529ms)
+✔ mouse release holds exact position through unrelated/stale view updates (0.4433ms)
+✔ successful server acknowledgement settles position and draft atomically (0.2964ms)
+✔ rejection restores authoritative layout rather than pretending to save (0.3561ms)
+✔ a different board or newly opened project cannot inherit a pending node draft (0.5663ms)
+✔ default and invalid theme preferences keep the current light appearance (1.5732ms)
+✔ the user's explicit dark/light preference survives a reload (1.1991ms)
+✔ denied browser storage does not prevent using the app (2.0494ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2297.4145
+exit=0
+=== npm.cmd run build ===
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> scientificflow-frontend@0.0.1 build
+> tsc --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 44 modules transformed.
+rendering chunks...
+computing gzip size...
+../scientificflow/web_dist/index.html                   0.53 kB │ gzip:   0.34 kB
+../scientificflow/web_dist/assets/index-BPAC269z.css   42.77 kB │ gzip:   8.43 kB
+../scientificflow/web_dist/assets/index-C14v-dX3.js   514.85 kB │ gzip: 166.74 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@xyflow/react/dist/index.js" may not be preserved when bundling.
+   ╭─[ node_modules/@xyflow/react/dist/index.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use no memo" in "node_modules/react-compiler-runtime/dist/index.js" may not be preserved when bundling.
+    ╭─[ node_modules/react-compiler-runtime/dist/index.js:14:1 ]
+    │
+ 14 │ "use no memo";
+    │ ───────┬──────  
+    │        ╰──────── module level directive may not be preserved
+    │ 
+    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+────╯
+
+✓ built in 1.41s
+exit=0
+=== python -B -m unittest discover -s tests -v ===
+test_authorization_per_effect_call_receipt_dependency_and_roundtrip (test_execution_controls.ExecutionControlTests.test_authorization_per_effect_call_receipt_dependency_and_roundtrip) ... ok
+test_effect_before_approval_stop_and_synchronous_invocation_never_execute (test_execution_controls.ExecutionControlTests.test_effect_before_approval_stop_and_synchronous_invocation_never_execute) ... ok
+test_effect_registration_and_changed_contract_never_treated_as_pure (test_execution_controls.ExecutionControlTests.test_effect_registration_and_changed_contract_never_treated_as_pure) ... ok
+test_pause_during_current_call_then_resume_no_edit_or_late_execution (test_execution_controls.ExecutionControlTests.test_pause_during_current_call_then_resume_no_edit_or_late_execution) ... ok
+test_pause_during_input_copy_prevents_call_until_resumed (test_execution_controls.ExecutionControlTests.test_pause_during_input_copy_prevents_call_until_resumed) ... ok
+test_run_selected_deduplicates_shared_dependency_and_ignores_unrelated_missing (test_execution_controls.ExecutionControlTests.test_run_selected_deduplicates_shared_dependency_and_ignores_unrelated_missing) ... ok
+test_step_all_and_stop_at_paused_boundary_without_losing_committed_result (test_execution_controls.ExecutionControlTests.test_step_all_and_stop_at_paused_boundary_without_losing_committed_result) ... ok
+test_step_skips_current_upstream_locks_all_mutations_and_resumes_same_plan (test_execution_controls.ExecutionControlTests.test_step_skips_current_upstream_locks_all_mutations_and_resumes_same_plan) ... ok
+test_async_start_pins_parameters_stop_and_poll_while_running (test_graph_editor.BoardEditorTests.test_async_start_pins_parameters_stop_and_poll_while_running) ... ok
+test_incomplete_plan_is_not_executed_and_none_is_real_result (test_graph_editor.BoardEditorTests.test_incomplete_plan_is_not_executed_and_none_is_real_result) ... ok
+test_invalid_edges_and_connected_parameter_policy (test_graph_editor.BoardEditorTests.test_invalid_edges_and_connected_parameter_policy) ... ok
+test_json_command_whitelist_and_typed_controls (test_graph_editor.BoardEditorTests.test_json_command_whitelist_and_typed_controls) ... ok
+test_metadata_scalar_strictness_and_atomic_structure (test_graph_editor.BoardEditorTests.test_metadata_scalar_strictness_and_atomic_structure) ... ok
+test_polling_does_not_copy_custom_data_or_call_repr (test_graph_editor.BoardEditorTests.test_polling_does_not_copy_custom_data_or_call_repr) ... ok
+test_real_three_node_graph_with_parameter_and_layout_edits (test_graph_editor.BoardEditorTests.test_real_three_node_graph_with_parameter_and_layout_edits) ... ok
+test_board_and_instance_independence (test_graph_runtime.DAGTests.test_board_and_instance_independence) ... ok
+test_branch_manual_run_and_old_results (test_graph_runtime.DAGTests.test_branch_manual_run_and_old_results) ... ok
+test_connected_configurable_uses_only_link_then_restores_constant (test_graph_runtime.DAGTests.test_connected_configurable_uses_only_link_then_restores_constant) ... ok
+test_definition_version_change_same_value_retains_old_result (test_graph_runtime.DAGTests.test_definition_version_change_same_value_retains_old_result) ... ok
+test_failure_multi_output_atomic_stop_plan_and_recovery (test_graph_runtime.DAGTests.test_failure_multi_output_atomic_stop_plan_and_recovery) ... ok
+test_fixed_value_definition_change_and_invalid_version_swap (test_graph_runtime.DAGTests.test_fixed_value_definition_change_and_invalid_version_swap) ... ok
+test_none_and_branch_inputs_and_results_are_detached (test_graph_runtime.DAGTests.test_none_and_branch_inputs_and_results_are_detached) ... ok
+test_output_content_change_only_affects_relevant_port (test_graph_runtime.DAGTests.test_output_content_change_only_affects_relevant_port) ... ok
+test_restore_prior_pending_values_without_execution_restores_freshness (test_graph_runtime.DAGTests.test_restore_prior_pending_values_without_execution_restores_freshness) ... ok
+test_run_in_worker_snapshot_and_parameter_structure_lock (test_graph_runtime.DAGTests.test_run_in_worker_snapshot_and_parameter_structure_lock) ... ok
+test_same_content_same_semantics_and_changed_parameters_equal_output (test_graph_runtime.DAGTests.test_same_content_same_semantics_and_changed_parameters_equal_output) ... ok
+test_same_semantic_rewire_and_different_semantic_rewire (test_graph_runtime.DAGTests.test_same_semantic_rewire_and_different_semantic_rewire) ... ok
+test_same_semantics_after_failure_retries_but_does_not_reinvalidate (test_graph_runtime.DAGTests.test_same_semantics_after_failure_retries_but_does_not_reinvalidate) ... ok
+test_stable_topology_diamond_named_ports_and_fanout (test_graph_runtime.DAGTests.test_stable_topology_diamond_named_ports_and_fanout) ... ok
+test_stop_blocks_late_commit_and_preserves_prior_successful_nodes (test_graph_runtime.DAGTests.test_stop_blocks_late_commit_and_preserves_prior_successful_nodes) ... ok
+test_target_prepares_stale_ancestors_and_ignores_unrelated_invalid_node (test_graph_runtime.DAGTests.test_target_prepares_stale_ancestors_and_ignores_unrelated_invalid_node) ... ok
+test_validation_rejects_cycles_types_occupied_ports_and_missing_inputs (test_graph_runtime.DAGTests.test_validation_rejects_cycles_types_occupied_ports_and_missing_inputs) ... ok
+test_dataclass_content_and_trusted_custom_adapter (test_graph_runtime.FingerprintTests.test_dataclass_content_and_trusted_custom_adapter) ... ok
+test_stable_typed_content_across_processes (test_graph_runtime.FingerprintTests.test_stable_typed_content_across_processes) ... ok
+test_unknown_custom_fingerprint_fails_without_partial_commit (test_graph_runtime.FingerprintTests.test_unknown_custom_fingerprint_fails_without_partial_commit) ... ok
+test_active_project_rejects_other_run_save_and_open (test_project_manager.ProjectTests.test_active_project_rejects_other_run_save_and_open) ... ok
+test_all_boards_roundtrip_current_stale_none_failed_without_calls (test_project_manager.ProjectTests.test_all_boards_roundtrip_current_stale_none_failed_without_calls) ... ok
+test_atomic_disk_save_requires_explicit_overwrite_and_failure_preserves_previous (test_project_manager.ProjectTests.test_atomic_disk_save_requires_explicit_overwrite_and_failure_preserves_previous) ... ok
+test_bad_open_is_atomic_and_zip_validation (test_project_manager.ProjectTests.test_bad_open_is_atomic_and_zip_validation) ... ok
+test_copy_internal_links_and_latest_success_independent (test_project_manager.ProjectTests.test_copy_internal_links_and_latest_success_independent) ... ok
+test_detached_clipboard_data_source_and_list (test_project_manager.ProjectTests.test_detached_clipboard_data_source_and_list) ... ok
+test_fresh_process_restore_exits_without_any_producer_calls (test_project_manager.ProjectTests.test_fresh_process_restore_exits_without_any_producer_calls) ... ok
+test_missing_definition_and_version_mismatch_are_read_only_results (test_project_manager.ProjectTests.test_missing_definition_and_version_mismatch_are_read_only_results) ... ok
+test_partial_copy_retains_old_result_marks_missing_external_input (test_project_manager.ProjectTests.test_partial_copy_retains_old_result_marks_missing_external_input) ... ok
+test_compatibility_is_directional_and_strict (test_registration.ObjectProtocolTests.test_compatibility_is_directional_and_strict) ... ok
+test_duplicate_types_and_unknown_annotation (test_registration.ObjectProtocolTests.test_duplicate_types_and_unknown_annotation) ... ok
+test_group_and_file_value_protocol (test_registration.ObjectProtocolTests.test_group_and_file_value_protocol) ... ok
+test_all_outputs_must_validate_before_return (test_registration.RegistrationTests.test_all_outputs_must_validate_before_return) ... ok
+test_bad_annotations_and_signatures (test_registration.RegistrationTests.test_bad_annotations_and_signatures) ... ok
+test_custom_structured_output_and_value_detachment (test_registration.RegistrationTests.test_custom_structured_output_and_value_detachment) ... ok
+test_fixed_named_multi_output_and_no_implicit_tuple_split (test_registration.RegistrationTests.test_fixed_named_multi_output_and_no_implicit_tuple_split) ... ok
+test_group_file_and_scalar_ports_through_registration (test_registration.RegistrationTests.test_group_file_and_scalar_ports_through_registration) ... ok
+test_inferred_and_explicit_defaults_and_keyword_only (test_registration.RegistrationTests.test_inferred_and_explicit_defaults_and_keyword_only) ... ok
+test_invalid_bindings_do_not_call (test_registration.RegistrationTests.test_invalid_bindings_do_not_call) ... ok
+test_invalid_declarations_and_outputs (test_registration.RegistrationTests.test_invalid_declarations_and_outputs) ... ok
+test_none_is_a_real_return_and_optional_is_explicit (test_registration.RegistrationTests.test_none_is_a_real_return_and_optional_is_explicit) ... ok
+test_registered_failure_is_not_retried (test_registration.RegistrationTests.test_registered_failure_is_not_retried) ... ok
+test_three_parameter_kinds_and_independent_instances (test_registration.RegistrationTests.test_three_parameter_kinds_and_independent_instances) ... ok
+test_unregistered_function_and_duplicate_definition_rejected (test_registration.RegistrationTests.test_unregistered_function_and_duplicate_definition_rejected) ... ok
+test_bad_import_is_atomic (test_result_objects.ResultObjectTests.test_bad_import_is_atomic) ... ok
+test_bounded_member_navigation_and_unknown_no_repr (test_result_objects.ResultObjectTests.test_bounded_member_navigation_and_unknown_no_repr) ... ok
+test_latest_success_none_and_copy_restore_zero_calls (test_result_objects.ResultObjectTests.test_latest_success_none_and_copy_restore_zero_calls) ... ok
+test_reject_malformed_or_nonstandard_archives (test_result_objects.ResultObjectTests.test_reject_malformed_or_nonstandard_archives) ... ok
+test_restore_in_fresh_process_with_no_original_function (test_result_objects.ResultObjectTests.test_restore_in_fresh_process_with_no_original_function) ... ok
+test_scalar_and_nested_roundtrip_exact_content (test_result_objects.ResultObjectTests.test_scalar_and_nested_roundtrip_exact_content) ... ok
+test_source_branches_are_independent_and_only_explicit_run_calls (test_result_objects.ResultObjectTests.test_source_branches_are_independent_and_only_explicit_run_calls) ... ok
+test_actual_workflow_calls_each_function_once (test_smoke.SmokeTests.test_actual_workflow_calls_each_function_once) ... ok
+test_import_has_no_computation (test_smoke.SmokeTests.test_import_has_no_computation) ... ok
+test_invoke_once_does_not_swallow_errors_or_retry (test_smoke.SmokeTests.test_invoke_once_does_not_swallow_errors_or_retry) ... ok
+test_invoke_once_passes_named_arguments_and_real_value (test_smoke.SmokeTests.test_invoke_once_passes_named_arguments_and_real_value) ... ok
+test_module_entry_point (test_smoke.SmokeTests.test_module_entry_point) ... ok
+test_create_order_select_append_merge_length_sort_unpack (test_standard_nodes.GroupTests.test_create_order_select_append_merge_length_sort_unpack) ... ok
+test_dynamic_group_definition_project_restores_current (test_standard_nodes.GroupTests.test_dynamic_group_definition_project_restores_current) ... ok
+test_explicit_unpack_mismatch_and_atomic_old_results (test_standard_nodes.GroupTests.test_explicit_unpack_mismatch_and_atomic_old_results) ... ok
+test_numeric_list_controls_reject_invalid_items (test_standard_nodes.GroupTests.test_numeric_list_controls_reject_invalid_items) ... ok
+test_typed_empty_nested_and_wrong_type (test_standard_nodes.GroupTests.test_typed_empty_nested_and_wrong_type) ... ok
+test_actual_shared_constant_and_mapping (test_standard_nodes.ParameterSubgraphTests.test_actual_shared_constant_and_mapping) ... ok
+test_expanded_layout_roundtrip_copy_and_v1_compatibility (test_standard_nodes.ParameterSubgraphTests.test_expanded_layout_roundtrip_copy_and_v1_compatibility) ... ok
+test_expansion_edits_and_external_override_no_implicit_calls (test_standard_nodes.ParameterSubgraphTests.test_expansion_edits_and_external_override_no_implicit_calls) ... ok
+test_general_subgraph_topology_rejects_cycle_and_occupied_target (test_standard_nodes.ParameterSubgraphTests.test_general_subgraph_topology_rejects_cycle_and_occupied_target) ... ok
+
+----------------------------------------------------------------------
+Ran 80 tests in 4.387s
+
+OK
+exit=0
+=== python -B -m unittest discover -s tests/scientific -v ===
+test_dtype_shape_contents_and_readonly_roundtrip (test_array_objects.ArrayObjectTests.test_dtype_shape_contents_and_readonly_roundtrip) ... ok
+test_imported_array_downstream_without_producer (test_array_objects.ArrayObjectTests.test_imported_array_downstream_without_producer) ... ok
+test_nested_group_and_bounded_preview (test_array_objects.ArrayObjectTests.test_nested_group_and_bounded_preview) ... ok
+test_unsafe_npy_headers_and_truncated_payload_rejected (test_array_objects.ArrayObjectTests.test_unsafe_npy_headers_and_truncated_payload_rejected) ... ok
+test_array_content_dtype_shape_and_readonly_graph_results (test_numpy_protocol.NumPyProtocolTests.test_array_content_dtype_shape_and_readonly_graph_results) ... ok
+test_registered_arrays_are_read_only_detached_and_preserve_metadata (test_numpy_protocol.NumPyProtocolTests.test_registered_arrays_are_read_only_detached_and_preserve_metadata) ... ok
+test_structured_dtype_field_names_and_padding (test_numpy_protocol.NumPyProtocolTests.test_structured_dtype_field_names_and_padding) ... ok
+test_restore_array_with_missing_producer_and_detached_copy (test_project_numpy.NumPyProjectTests.test_restore_array_with_missing_producer_and_detached_copy) ... ok
+test_branch_inputs_detached_even_if_reenabled_write (test_wave.WaveTests.test_branch_inputs_detached_even_if_reenabled_write) ... ok
+test_damaged_wave_manifest_rejected (test_wave.WaveTests.test_damaged_wave_manifest_rejected) ... ok
+test_real_builtin_array_wave_slice_group_project_restore (test_wave.WaveTests.test_real_builtin_array_wave_slice_group_project_restore) ... ok
+test_time_rate_length_finite_validation (test_wave.WaveTests.test_time_rate_length_finite_validation) ... ok
+test_wave_roundtrip_fingerprint_and_bounded_preview (test_wave.WaveTests.test_wave_roundtrip_fingerprint_and_bounded_preview) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.474s
+
+OK
+exit=0
+=== python -B -m unittest discover -s tests/web -v ===
+test_actual_effect_approval_token_and_cancel (test_web.WebTests.test_actual_effect_approval_token_and_cancel) ... ok
+test_actual_numpy_object_upload_preview_and_download (test_web.WebTests.test_actual_numpy_object_upload_preview_and_download) ... ok
+test_actual_step_lock_resume_and_selected_commands (test_web.WebTests.test_actual_step_lock_resume_and_selected_commands) ... ok
+test_actual_three_node_commands_old_results_and_validation (test_web.WebTests.test_actual_three_node_commands_old_results_and_validation) ... ok
+test_bootstrap_and_built_assets_are_local_and_bounded (test_web.WebTests.test_bootstrap_and_built_assets_are_local_and_bounded) ... ok
+test_group_factory_and_parameter_inner_scope_commands (test_web.WebTests.test_group_factory_and_parameter_inner_scope_commands) ... ok
+test_host_origin_session_token_and_command_limits (test_web.WebTests.test_host_origin_session_token_and_command_limits) ... ok
+test_object_import_guards_and_nested_preview (test_web.WebTests.test_object_import_guards_and_nested_preview) ... ok
+test_project_scoped_copy_save_open_and_stale_epoch (test_web.WebTests.test_project_scoped_copy_save_open_and_stale_epoch) ... ok
+test_result_inspect_copy_download_import_and_downstream (test_web.WebTests.test_result_inspect_copy_download_import_and_downstream) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.535s
+
+OK
+exit=0
+=== python -B -m unittest discover -s experiments/session01 -v ===
+test_automatic_wrap_and_authored_compound_share_subgraph (test_probe.ProbeTests.test_automatic_wrap_and_authored_compound_share_subgraph) ... ok
+test_connection_driven_parameter_and_restore (test_probe.ProbeTests.test_connection_driven_parameter_and_restore) ... ok
+test_equal_result_different_semantics_and_version (test_probe.ProbeTests.test_equal_result_different_semantics_and_version) ... ok
+test_failed_output_preserves_previous_and_none_is_result (test_probe.ProbeTests.test_failed_output_preserves_previous_and_none_is_result) ... ok
+test_foreach_reuses_subgraph_order_and_atomic_group (test_probe.ProbeTests.test_foreach_reuses_subgraph_order_and_atomic_group) ... ok
+test_manual_target_and_branch_retention (test_probe.ProbeTests.test_manual_target_and_branch_retention) ... ok
+test_named_ports_and_deterministic_topology (test_probe.ProbeTests.test_named_ports_and_deterministic_topology) ... ok
+test_read_only_array_branch_and_content_signature (test_probe.ProbeTests.test_read_only_array_branch_and_content_signature) ... ok
+test_registration_three_categories (test_probe.ProbeTests.test_registration_three_categories) ... ok
+test_same_output_changed_config_constant (test_probe.ProbeTests.test_same_output_changed_config_constant) ... ok
+test_scientific_group_through_same_subgraph (test_probe.ProbeTests.test_scientific_group_through_same_subgraph) ... ok
+test_stop_inside_loop_does_not_publish_partial_collection (test_probe.ProbeTests.test_stop_inside_loop_does_not_publish_partial_collection) ... ok
+test_stop_while_noninterruptible_callback_runs (test_probe.ProbeTests.test_stop_while_noninterruptible_callback_runs) ... ok
+test_target_prepares_stale_ancestors (test_probe.ProbeTests.test_target_prepares_stale_ancestors) ... ok
+test_validation_cycle_missing_input_wrong_type (test_probe.ProbeTests.test_validation_cycle_missing_input_wrong_type) ... ok
+test_wave_data_only_restore_then_compute_in_new_process (test_probe.ProbeTests.test_wave_data_only_restore_then_compute_in_new_process) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.026s
+
+OK
+  one Subgraph type: folded control/internal Constant -> nested compound = 12
+  branch: edit=0 calls; Run A -> left,A; Run C -> B,C; D=60 stale
+  stop: callback stayed alive until release; late result blocked; downstream not run
+  fresh process: imported source ready, mean=3.0, producer not registered
+exit=0
+=== python -m pip check ===
+No result captured. The execution process was terminated by automatic review after a Visual Studio telemetry request. This check is unconfirmed.
+=== Read-only comparison of lock versions to installed dist-info directories (not dependency resolution) ===
+annotated-doc==0.0.7 installed=True
+annotated-types==0.8.0 installed=True
+anyio==4.16.0 installed=True
+click==8.5.1 installed=True
+fastapi==0.166.0 installed=True
+h11==0.16.0 installed=True
+idna==3.21 installed=True
+opentelemetry-api==1.46.1 installed=True
+pydantic==2.14.4 installed=True
+pydantic-core==2.50.5 installed=True
+starlette==1.10.0 installed=True
+typing-extensions==4.16.0 installed=True
+typing-inspection==0.4.5 installed=True
+uvicorn==0.56.0 installed=True
+numpy==2.5.3 installed=True
+=== Counts for completed test suites ===
+80 core + 13 scientific + 10 ASGI + 16 Session 01 experiments + 16 Node = 135 unique tests. The focused pause test is also part of the core suite.

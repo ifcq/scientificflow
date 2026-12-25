@@ -1,0 +1,101 @@
+ScientificFlow FP05 / trial response metrics, Windows, 2026-12-19
+Python 3.14.7, NumPy 2.5.3, SciPy 1.18.1; no new dependency.
+
+Actual source inspection:
+GuPPy computePsth.py v1.3.0 commit 7b79b947c3b63014aa4958b44295df3cf9c0fee0,
+helperPSTHPeakAndArea / findPSTHPeakAndArea; GuPPy psth_peak_and_area.py,
+compute_psth.py and utils/validation.py at 05e9c24e13d2d4dafaf5a8cbb80cbc7652189b47.
+Pyfiber analysis.py 589d97a690c8fdfb38929da13eddd0fb71d210dc lines 206-248:
+actual pre/post single event AUC computed by scipy.integrate.simpson with time
+axis; GPL-3 license read. The PyPI wheel fetch timed out, so read the pinned
+GitHub source instead. SciPy _quadrature.py trapezoid. Source links and
+algorithm differences: photometry-fp05.md.
+
+Compatibility probe: existing TypeRegistry resolved
+tuple[str,str,list[str],list[str],numpy.ndarray] and Group of that tuple.
+Empty 0x4 and NaN-containing matrices, subject/event and column/unit lists
+roundtripped independent standard objects, fingerprint matched and matrix
+restored read-only. Full production ResponseRecords and Group roundtrip tested.
+
+Commands and results:
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests/scientific -p 'test_photometry_fp05*.py' -v
+  Final targeted rerun: Ran 6 tests in 0.097s, OK
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests/scientific -v
+  Ran 99 tests in 27.460s, OK
+  large project: 160 MiB payload, save/export/open allocation peak 3.4 MiB
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+  Ran 179 tests in 77.948s, OK
+  .\.venv\Scripts\python.exe -B -m unittest discover -s tests/web -v
+  12 tests, OK
+  .\.venv\Scripts\python.exe -B -m unittest discover -s experiments/session01 -v
+  Ran 16 tests in 1.030s, OK
+  frontend: npm.cmd test
+  53 tests, pass 53, fail 0
+  frontend: npm.cmd run build
+  tsc and Vite build completed; existing size and module directive warnings
+  .\.venv\Scripts\python.exe -m pip check
+  No broken requirements found.
+359 distinct regression tests (179 core/desktop, 99 scientific, 12 Web,
+16 experimental, 53 frontend). Last two additional assertions within
+existing targeted test methods covered empty individual curves and opposite
+signed trial cancellation; final 6-test targeted rerun passed.
+
+Synthetic verification:
+- Non-grid closed window [0.25,1.75] on constant 2 gives AUC=3.
+  Peak ties choose earliest time; absolute mode preserves sign.
+- -1 -> 1 over 1 s: positive=+0.25, negative=-0.25, net=0.
+  3 -> -1: positive=1.125, negative=-0.125.
+  Multiple non-grid zero crossings agree with independent dense interpolation
+  and integration to 1e-7; signed sum agrees with AUC to 1e-12.
+- Invalid baseline or response interpolation preserves trial index and event
+  time (including duplicate event timestamps), valid flag=0 and NaN.
+  Irrelevant gap outside window does not invalidate metric.
+  Two trial peaks of 4 at different times: average of peaks=4,
+  peak of individual average=2. Opposite constant response trials ±1 over
+  3 s produce per-trial positive [3,0] and negative [0,-3]; mean curve has
+  positive=0, negative=0. Group mean input explicitly rejected.
+- Empty trials, all-missing row, empty individual curve and records export/
+  Group restore pass. Registered DAG with all four new nodes, save/open,
+  and invalid new response window keeps previous successful metrics.
+
+Actual public GuPPy signal/control/TTL (download and checksums in
+session17-test-output.txt, signal SHA256
+e9c9bfff4e9a4a9d2a987a4627007d7b861549f03538ca9335957962a782351d).
+Explicit trim 1 s, moving average 100, downsample 20, OLS, Delta F/F, Z.
+Executed only reviewed pure GuPPy compute_psth_peak_and_area and
+validate_peak_windows extracted from source for numeric reference.
+real input samples 20854 Hz 50.862631225585936 TTL 5 aligned (4, 408)
+excluded 1 baseline corrected (4, 408)
+matched endpoint 2.9884415402311695 GuPPy exclusive end 3.0081023398379534
+AUC error 0.0 peak max error 0.0 peak min error 0.0
+non-grid response [0.07, 2.87]:
+non-grid max AUC error 0.0 split sum error 4.440892098500626e-16
+baseline equivalence 0.0
+event times [139.23844099 190.68911624 270.35009027 330.88094211]
+AUC [ 1.22336023  3.10023509  2.89813359 -1.84075236]
+positive [1.68883896 3.1133349  3.12160125 0.41141668]
+negative [-0.46547873 -0.01309981 -0.22346766 -2.25216903]
+individual PETH signed areas (1.562047913768588, -0.21680377603929912)
+
+Example:
+  .\.venv\Scripts\python.exe -B -m examples.photometry.build_trial_response_demo
+  Photometry-trials.sfproject 54163 bytes, two boards with 7 and 4 nodes.
+Opened eight example projects (14 boards) and ran explicit Run All:
+Photometry-group.sfproject 7 completed ()
+Photometry-import.sfproject 5 completed ()
+Photometry-normalization.sfproject 7 completed ()
+Photometry-normalization.sfproject 6 completed ()
+Photometry-PETH.sfproject 17 completed ()
+Photometry-PETH.sfproject 6 completed ()
+Photometry-processing.sfproject 14 completed ()
+Photometry-processing.sfproject 6 completed ()
+Photometry-robust.sfproject 14 completed ()
+Photometry-robust.sfproject 7 completed ()
+Photometry-transients.sfproject 11 completed ()
+Photometry-transients.sfproject 4 completed ()
+Photometry-trials.sfproject 7 completed ()
+Photometry-trials.sfproject 4 completed ()
+No stored node recomputation.
+Native WinForms manual interaction not performed. React server-render
+test verified subject, condition/event, window, trial count, column names
+and missing rows; browser/frontend build succeeded.
